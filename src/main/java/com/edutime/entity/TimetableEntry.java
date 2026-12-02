@@ -1,10 +1,10 @@
 package com.edutime.entity;
 
+import com.edutime.entity.base.BaseAuditableEntity;
 import com.edutime.entity.enums.TimetableStatus;
 import jakarta.persistence.*;
 import java.time.DayOfWeek;
 import java.time.Duration;
-import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @Entity
@@ -16,7 +16,7 @@ import java.time.LocalTime;
                 @Index(name = "idx_tt_cohort_day", columnList = "cohort_id, day_of_week"),
                 @Index(name = "idx_tt_course", columnList = "course_id")
         })
-public class TimetableEntry {
+public class TimetableEntry extends BaseAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -61,22 +61,10 @@ public class TimetableEntry {
     @Version
     private Long version;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+    @Override
+    public String getSummaryLabel() {
+        return dayOfWeek + " " + startTime + "-" + endTime + " | "
+                + (course != null ? course.getCode() : "");
     }
 
     public long getDurationMinutes() {
@@ -110,8 +98,4 @@ public class TimetableEntry {
     public void setNotes(String notes) { this.notes = notes; }
     public Long getVersion() { return version; }
     public void setVersion(Long version) { this.version = version; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

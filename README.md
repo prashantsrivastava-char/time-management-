@@ -40,7 +40,10 @@ Traditional spreadsheet-driven or manual scheduling workflows suffer from:
 - **Attendance Management:** Session-based attendance marking (`PRESENT`, `LATE`, `ABSENT`) restricted to assigned faculty, duplicate prevention (`(class_session_id, student_id)`), audit history (`markedBy`, `updatedBy`, `audit_logs`), and consistent percentage calculation.
 - **Student Portal:** Personal weekly timetable, today's classes, course-wise attendance breakdown, date-filtered attendance history, and automatic alerts when below the configurable attendance threshold (default `75%`).
 - **Academic Activities & Announcements:** Draft, publish, and archive announcements targeted by audience (`ALL`, `FACULTY`, `STUDENTS`) and department, with automatic expiration indicators.
-- **Reports & Exports:** Course-wise attendance summaries, low-attendance student lists, faculty workload summaries, date-range attendance logs, print-friendly report view (`/reports/print`), and formula-safe CSV export (`/reports/export/attendance.csv`).
+- **Reports & Exports:** Course-wise attendance summaries, low-attendance student lists, faculty workload summaries, date-range attendance logs, print-friendly report view (`/reports/print`), and polymorphic CSV/JSON exports (`/reports/export/attendance?format=csv|json`).
+- **iCalendar Timetable Feed & Jakarta Servlets:** Native `HttpServlet` endpoints serving RFC 5545 `.ics` calendar downloads (`/servlet/timetable-feed?format=ics`) for Google/Outlook/Apple Calendar and Admin live JSON diagnostics (`/servlet/system-diagnostics`).
+- **Pure JDBC Analytics & Concurrency Console:** `/admin/diagnostics` displays pure-JDBC SQL analytics (`JdbcAnalyticsDao`), `DatabaseMetaData`, `ReentrantLock` scheduling lock metrics (`SchedulingLockManager`), and `ExecutorService` worker telemetry (`AsyncTelemetryAndTaskService`).
+- **Live Pre-Save Conflict Checker:** Interactive **Check Conflicts Now** preview on the timetable scheduler form (`POST /admin/timetable/check-conflict`).
 
 ---
 

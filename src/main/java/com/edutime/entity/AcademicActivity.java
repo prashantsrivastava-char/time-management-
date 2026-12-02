@@ -1,5 +1,6 @@
 package com.edutime.entity;
 
+import com.edutime.entity.base.BaseAuditableEntity;
 import com.edutime.entity.enums.ActivityCategory;
 import com.edutime.entity.enums.ActivityStatus;
 import com.edutime.entity.enums.TargetAudience;
@@ -12,7 +13,7 @@ import java.time.LocalDateTime;
                 @Index(name = "idx_aa_status_date", columnList = "status, activity_date_time"),
                 @Index(name = "idx_aa_audience", columnList = "target_audience")
         })
-public class AcademicActivity {
+public class AcademicActivity extends BaseAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -50,22 +51,9 @@ public class AcademicActivity {
     @JoinColumn(name = "created_by_id", nullable = false, foreignKey = @ForeignKey(name = "fk_aa_created_by"))
     private User createdBy;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+    @Override
+    public String getSummaryLabel() {
+        return title + " [" + category + " / " + status + "]";
     }
 
     public boolean isExpired() {
@@ -93,8 +81,4 @@ public class AcademicActivity {
     public void setDepartment(Department department) { this.department = department; }
     public User getCreatedBy() { return createdBy; }
     public void setCreatedBy(User createdBy) { this.createdBy = createdBy; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

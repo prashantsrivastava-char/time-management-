@@ -1,8 +1,9 @@
 package com.edutime.entity;
 
+import com.edutime.core.contract.SchedulableResource;
+import com.edutime.entity.base.BaseAuditableEntity;
 import com.edutime.entity.enums.Role;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users",
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
                 @Index(name = "idx_user_department", columnList = "department_id"),
                 @Index(name = "idx_user_cohort", columnList = "cohort_id")
         })
-public class User {
+public class User extends BaseAuditableEntity implements SchedulableResource {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,24 +55,27 @@ public class User {
     @Column(nullable = false)
     private boolean active = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
+    @Override
+    public String getSummaryLabel() {
+        return fullName + " (" + institutionalId + ", " + role + ")";
     }
 
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+    @Override
+    public String getResourceType() {
+        return "Faculty";
     }
 
+    @Override
+    public String getResourceCode() {
+        return institutionalId;
+    }
+
+    @Override
+    public String getDisplayLabel() {
+        return fullName;
+    }
+
+    @Override
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getInstitutionalId() { return institutionalId; }
@@ -94,8 +98,4 @@ public class User {
     public void setDesignation(String designation) { this.designation = designation; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

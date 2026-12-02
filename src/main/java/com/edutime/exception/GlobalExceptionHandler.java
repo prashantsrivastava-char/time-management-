@@ -9,18 +9,19 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler(ResourceNotFoundException.class)
-    public String handleNotFound(ResourceNotFoundException ex, HttpServletResponse response, Model model) {
+    @ExceptionHandler({ResourceNotFoundException.class, NoResourceFoundException.class})
+    public String handleNotFound(Exception ex, HttpServletResponse response, Model model) {
         response.setStatus(HttpStatus.NOT_FOUND.value());
         model.addAttribute("statusCode", 404);
         model.addAttribute("errorTitle", "Resource Not Found");
-        model.addAttribute("errorMessage", ex.getMessage());
+        model.addAttribute("errorMessage", ex instanceof ResourceNotFoundException ? ex.getMessage() : "The requested page was not found.");
         return "error/error";
     }
 

@@ -28,7 +28,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // Client-side time-range guard on timetable form (backend also enforces strictly)
+    // Client-side time-range guard & live conflict preview on timetable form
     const ttForm = document.getElementById("timetableEntryForm");
     if (ttForm) {
         ttForm.addEventListener("submit", function (event) {
@@ -39,5 +39,43 @@ document.addEventListener("DOMContentLoaded", function () {
                 alert("Start time must be strictly earlier than end time.");
             }
         });
+
+        const previewBtn = document.getElementById("previewConflictBtn");
+        const alertBox = document.getElementById("conflictPreviewAlert");
+        if (previewBtn && alertBox) {
+            previewBtn.addEventListener("click", async function () {
+                const formData = new FormData(ttForm);
+                const csrfInput = ttForm.querySelector("input[name='_csrf']");
+                const headers = {};
+                if (csrfInput) {
+                    headers["X-CSRF-TOKEN"] = csrfInput.value;
+                }
+                const params = new URLSearchParams();
+                ["id", "facultyId", "classroomId", "cohortId", "dayOfWeek", "startTime", "endTime"].forEach(function (k) {
+                    const v = formData.get(k);
+                    if (v) params.append(k, v);
+                });
+                try {
+                    const res = await fetch("/admin/timetable/check-conflict", {
+                        method: "POST",
+                        headers: Object.assign({"Content-Type": "application/x-www-form-urlencoded"}, headers),
+                        body: params.toString()
+                    });
+                    const data = await res.json();
+                    alertBox.classList.remove("d-none", "alert-success", "alert-danger");
+                    if (data.valid) {
+                        alertBox.classList.add("alert-success");
+                        alertBox.textContent = "No scheduling conflicts found for the selected Faculty, Classroom, or Cohort.";
+                    } else {
+                        alertBox.classList.add("alert-danger");
+                        alertBox.textContent = (data.conflicts || []).join("; ");
+                    }
+                } catch (err) {
+                    alertBox.classList.remove("d-none", "alert-success");
+                    alertBox.classList.add("alert-danger");
+                    alertBox.textContent = "Unable to check conflicts right now.";
+                }
+            });
+        }
     }
 });

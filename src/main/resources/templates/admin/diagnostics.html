@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('System Diagnostics')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('JDBC Analytics & Concurrency Diagnostics')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+                <div class="small text-secondary">
+                    Powered by pure <strong>JDBC DAOs</strong>, <strong>ReentrantLock</strong> synchronization,
+                    <strong>ExecutorService</strong> background tasks, and <strong>Jakarta HttpServlets</strong>.
+                </div>
+                <div class="d-flex gap-2">
+                    <form th:action="@{/admin/diagnostics/run-async-task}" method="post" class="mb-0">
+                        <button type="submit" class="btn btn-primary btn-sm">
+                            <i class="bi bi-cpu me-1"></i> Run Async &amp; JDBC Tx Check
+                        </button>
+                    </form>
+                    <a th:href="@{/servlet/system-diagnostics}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-filetype-json me-1"></i> Open Servlet JSON Feed
+                    </a>
+                </div>
+            </div>
+
+            <!-- Concurrency & JDBC Counters -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Day-Lock Acquisitions</div>
+                        <div class="stat-value text-primary" th:text="${lockManager.totalLockAcquisitions}">0</div>
+                        <div class="small text-secondary" th:text="${'Active lock buckets: ' + lockManager.activeLockBuckets}">0</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Conflict Checks / Blocked</div>
+                        <div class="stat-value">
+                            <span th:text="${telemetry.conflictChecksRun}">0</span>
+                            <span class="fs-6 text-danger" th:text="${'(' + telemetry.conflictsBlocked + ' blocked)'}">0</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-label">JDBC Queries Executed</div>
+                        <div class="stat-value text-success" th:text="${telemetry.jdbcQueriesExecuted}">0</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Servlet Requests Served</div>
+                        <div class="stat-value" th:text="${telemetry.servletRequestsServed}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <!-- JDBC Database Metadata -->
+                <div class="col-lg-5">
+                    <div class="edu-card h-100">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">JDBC Connection Metadata</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0">
+                                <tbody>
+                                <tr><th class="ps-3">Database Product</th><td th:text="${dbMeta.databaseProduct}">MySQL</td></tr>
+                                <tr><th class="ps-3">Version</th><td th:text="${dbMeta.databaseVersion}">8.0</td></tr>
+                                <tr><th class="ps-3">JDBC Driver</th><td th:text="${dbMeta.jdbcDriver}">Driver</td></tr>
+                                <tr><th class="ps-3">Connection Valid</th><td th:text="${dbMeta.connectionValid}">true</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="edu-card-header border-top"><h3 class="h6 fw-bold mb-0">JDBC Table Row Counts</h3></div>
+                        <div class="p-3">
+                            <div class="row g-2">
+                                <div class="col-6" th:each="entry : ${tableCounts}">
+                                    <div class="p-2 rounded border bg-light d-flex justify-content-between small">
+                                        <span class="text-secondary" th:text="${entry.key}">table</span>
+                                        <strong class="tabular-nums" th:text="${entry.value}">0</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- JDBC Department Analytics & Room Utilization -->
+                <div class="col-lg-7">
+                    <div class="edu-card mb-4">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Department Analytics (via Pure JDBC)</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Code</th><th>Department</th><th>Active Courses</th><th>Scheduled Classes</th><th>Attendance Marks</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(deptAnalytics)}">
+                                    <td colspan="5" class="text-center text-secondary py-3">No active departments.</td>
+                                </tr>
+                                <tr th:each="d : ${deptAnalytics}">
+                                    <td class="fw-bold" th:text="${d.departmentCode}">CSE</td>
+                                    <td th:text="${d.departmentName}">Dept</td>
+                                    <td class="tabular-nums" th:text="${d.activeCourseCount}">0</td>
+                                    <td class="tabular-nums" th:text="${d.activeTimetableCount}">0</td>
+                                    <td class="tabular-nums" th:text="${d.attendanceMarksCount}">0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Classroom Utilization (via Pure JDBC)</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Room</th><th>Building</th><th>Capacity</th><th>Scheduled Slots</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="r : ${roomUtilization}">
+                                    <td class="fw-bold" th:text="${r.roomCode}">LH-101</td>
+                                    <td class="small" th:text="${r.building}">Main</td>
+                                    <td class="tabular-nums" th:text="${r.capacity}">60</td>
+                                    <td class="fw-semibold text-primary tabular-nums" th:text="${r.scheduledClasses}">0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thread Worker Event Buffer -->
+            <div class="edu-card">
+                <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Worker Thread Activity Buffer (Synchronized)</h2></div>
+                <div class="p-3">
+                    <div th:if="${#lists.isEmpty(recentThreadEvents)}" class="small text-secondary">
+                        No worker-thread events recorded yet. Schedule a class or click "Run Async &amp; JDBC Tx Check".
+                    </div>
+                    <ul th:if="${!#lists.isEmpty(recentThreadEvents)}" class="list-group list-group-flush small">
+                        <li class="list-group-item px-0 font-monospace" th:each="ev : ${recentThreadEvents}" th:text="${ev}">Event</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

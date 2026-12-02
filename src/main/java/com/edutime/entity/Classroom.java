@@ -1,15 +1,16 @@
 package com.edutime.entity;
 
+import com.edutime.core.contract.SchedulableResource;
+import com.edutime.entity.base.BaseAuditableEntity;
 import com.edutime.entity.enums.RoomType;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "classrooms",
         uniqueConstraints = {
                 @UniqueConstraint(name = "uk_classroom_room_code", columnNames = "room_code")
         })
-public class Classroom {
+public class Classroom extends BaseAuditableEntity implements SchedulableResource {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,24 +32,27 @@ public class Classroom {
     @Column(nullable = false)
     private boolean active = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
+    @Override
+    public String getSummaryLabel() {
+        return roomCode + " (" + building + ", Cap: " + capacity + ")";
     }
 
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+    @Override
+    public String getResourceType() {
+        return "Classroom";
     }
 
+    @Override
+    public String getResourceCode() {
+        return roomCode;
+    }
+
+    @Override
+    public String getDisplayLabel() {
+        return roomCode;
+    }
+
+    @Override
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getRoomCode() { return roomCode; }
@@ -61,8 +65,4 @@ public class Classroom {
     public void setRoomType(RoomType roomType) { this.roomType = roomType; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

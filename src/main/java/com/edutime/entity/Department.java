@@ -1,7 +1,7 @@
 package com.edutime.entity;
 
+import com.edutime.entity.base.BaseAuditableEntity;
 import jakarta.persistence.*;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "departments",
@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
                 @UniqueConstraint(name = "uk_department_code", columnNames = "code"),
                 @UniqueConstraint(name = "uk_department_name", columnNames = "name")
         })
-public class Department {
+public class Department extends BaseAuditableEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -27,22 +27,9 @@ public class Department {
     @Column(nullable = false)
     private boolean active = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
-    private LocalDateTime createdAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private LocalDateTime updatedAt;
-
-    @PrePersist
-    protected void onCreate() {
-        LocalDateTime now = LocalDateTime.now();
-        this.createdAt = now;
-        this.updatedAt = now;
-    }
-
-    @PreUpdate
-    protected void onUpdate() {
-        this.updatedAt = LocalDateTime.now();
+    @Override
+    public String getSummaryLabel() {
+        return code + " - " + name;
     }
 
     public Long getId() { return id; }
@@ -55,8 +42,4 @@ public class Department {
     public void setDescription(String description) { this.description = description; }
     public boolean isActive() { return active; }
     public void setActive(boolean active) { this.active = active; }
-    public LocalDateTime getCreatedAt() { return createdAt; }
-    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
-    public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }

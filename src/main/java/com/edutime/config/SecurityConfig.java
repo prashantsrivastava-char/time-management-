@@ -31,10 +31,11 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/css/**", "/js/**", "/images/**", "/error/**", "/actuator/health").permitAll()
-                        .requestMatchers("/admin/**").hasRole("ADMIN")
+                        .requestMatchers("/admin/**", "/servlet/system-diagnostics").hasRole("ADMIN")
                         .requestMatchers("/faculty/**").hasRole("FACULTY")
                         .requestMatchers("/student/**").hasRole("STUDENT")
                         .requestMatchers("/reports/**").hasAnyRole("ADMIN", "FACULTY")
+                        .requestMatchers("/servlet/timetable-feed").authenticated()
                         .anyRequest().authenticated()
                 )
                 .formLogin(form -> form

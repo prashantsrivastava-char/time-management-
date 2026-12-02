@@ -1,5 +1,10 @@
 package com.edutime.service;
 
+import com.edutime.core.generics.GroupedScheduleIndex;
+import com.edutime.core.rules.ClassroomConflictRule;
+import com.edutime.core.rules.CohortConflictRule;
+import com.edutime.core.rules.ConflictRule;
+import com.edutime.core.rules.FacultyConflictRule;
 import com.edutime.dto.TimetableEntryFormDto;
 import com.edutime.entity.*;
 import com.edutime.entity.enums.Role;
@@ -8,6 +13,9 @@ import com.edutime.exception.BusinessValidationException;
 import com.edutime.exception.ResourceNotFoundException;
 import com.edutime.exception.SchedulingConflictException;
 import com.edutime.repository.*;
+import com.edutime.service.concurrency.AsyncTelemetryAndTaskService;
+import com.edutime.service.concurrency.SchedulingLockManager;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,14 +42,21 @@ public class TimetableService {
     private final CohortRepository cohortRepository;
     private final StudentEnrollmentRepository studentEnrollmentRepository;
     private final AuditLogService auditLogService;
+    private final List<ConflictRule> conflictRules;
+    private final SchedulingLockManager lockManager;
+    private final AsyncTelemetryAndTaskService telemetryService;
 
+    @Autowired
     public TimetableService(TimetableEntryRepository timetableRepository,
                             CourseRepository courseRepository,
                             UserRepository userRepository,
                             ClassroomRepository classroomRepository,
                             CohortRepository cohortRepository,
                             StudentEnrollmentRepository studentEnrollmentRepository,
-                            AuditLogService auditLogService) {
+                            AuditLogService auditLogService,
+                            List<ConflictRule> conflictRules,
+                            SchedulingLockManager lockManager,
+                            AsyncTelemetryAndTaskService telemetryService) {
         this.timetableRepository = timetableRepository;
         this.courseRepository = courseRepository;
         this.userRepository = userRepository;
@@ -49,6 +64,11 @@ public class TimetableService {
         this.cohortRepository = cohortRepository;
         this.studentEnrollmentRepository = studentEnrollmentRepository;
         this.auditLogService = auditLogService;
+        this.conflictRules = (conflictRules != null && !conflictRules.isEmpty())
+                ? conflictRules
+                : List.of(new FacultyConflictRule(), new ClassroomConflictRule(), new CohortConflictRule());
+        this.lockManager = lockManager != null ? lockManager : new SchedulingLockManager();
+        this.telemetryService = telemetryService != null ? telemetryService : new AsyncTelemetryAndTaskService();
     }
 
     @Transactional(readOnly = true)
@@ -111,35 +131,39 @@ public class TimetableService {
 
         TimetableStatus targetStatus = dto.getStatus() != null ? dto.getStatus() : TimetableStatus.ACTIVE;
 
-        if (targetStatus == TimetableStatus.ACTIVE) {
-            checkForConflicts(dto.getId(), dto.getDayOfWeek(), dto.getStartTime(), dto.getEndTime(),
-                    faculty.getId(), classroom.getId(), cohort.getId());
-        }
+        TimetableEntry saved = lockManager.executeWithDayLock(dto.getDayOfWeek(), () -> {
+            if (targetStatus == TimetableStatus.ACTIVE) {
+                checkForConflicts(dto.getId(), dto.getDayOfWeek(), dto.getStartTime(), dto.getEndTime(),
+                        faculty.getId(), classroom.getId(), cohort.getId());
+            }
 
-        boolean isNew = dto.getId() == null;
-        TimetableEntry entry = isNew
-                ? new TimetableEntry()
-                : timetableRepository.findById(dto.getId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Timetable entry not found."));
+            boolean isNew = dto.getId() == null;
+            TimetableEntry entry = isNew
+                    ? new TimetableEntry()
+                    : timetableRepository.findById(dto.getId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Timetable entry not found."));
 
-        entry.setCourse(course);
-        entry.setFaculty(faculty);
-        entry.setClassroom(classroom);
-        entry.setCohort(cohort);
-        entry.setDayOfWeek(dto.getDayOfWeek());
-        entry.setStartTime(dto.getStartTime());
-        entry.setEndTime(dto.getEndTime());
-        entry.setStatus(targetStatus);
-        entry.setAcademicTerm(dto.getAcademicTerm() != null && !dto.getAcademicTerm().isBlank()
-                ? dto.getAcademicTerm().trim()
-                : cohort.getAcademicTerm());
-        entry.setNotes(dto.getNotes() != null ? dto.getNotes().trim() : null);
+            entry.setCourse(course);
+            entry.setFaculty(faculty);
+            entry.setClassroom(classroom);
+            entry.setCohort(cohort);
+            entry.setDayOfWeek(dto.getDayOfWeek());
+            entry.setStartTime(dto.getStartTime());
+            entry.setEndTime(dto.getEndTime());
+            entry.setStatus(targetStatus);
+            entry.setAcademicTerm(dto.getAcademicTerm() != null && !dto.getAcademicTerm().isBlank()
+                    ? dto.getAcademicTerm().trim()
+                    : cohort.getAcademicTerm());
+            entry.setNotes(dto.getNotes() != null ? dto.getNotes().trim() : null);
 
-        TimetableEntry saved = timetableRepository.save(entry);
-        auditLogService.record(actorEmail, actorRole, isNew ? "CREATE_TIMETABLE" : "UPDATE_TIMETABLE",
-                "TimetableEntry", saved.getId(),
-                course.getCode() + " | " + dto.getDayOfWeek() + " " + dto.getStartTime() + "-" + dto.getEndTime()
-                        + " | Room " + classroom.getRoomCode() + " | Cohort " + cohort.getCode());
+            TimetableEntry persisted = timetableRepository.save(entry);
+            auditLogService.record(actorEmail, actorRole, isNew ? "CREATE_TIMETABLE" : "UPDATE_TIMETABLE",
+                    "TimetableEntry", persisted.getId(),
+                    course.getCode() + " | " + dto.getDayOfWeek() + " " + dto.getStartTime() + "-" + dto.getEndTime()
+                            + " | Room " + classroom.getRoomCode() + " | Cohort " + cohort.getCode());
+            telemetryService.submitBackgroundEvent("Scheduled " + course.getCode() + " on " + dto.getDayOfWeek());
+            return persisted;
+        });
         return saved;
     }
 
@@ -179,7 +203,7 @@ public class TimetableService {
     }
 
     /**
-     * Core scheduling conflict detector.
+     * Core scheduling conflict detector using polymorphic ConflictRule evaluators.
      * Overlap condition: existing.startTime < newEndTime AND existing.endTime > newStartTime.
      */
     public void checkForConflicts(Long excludeEntryId,
@@ -189,6 +213,33 @@ public class TimetableService {
                                   Long facultyId,
                                   Long classroomId,
                                   Long cohortId) {
+        List<String> conflictMessages = evaluateConflictMessages(
+                excludeEntryId, dayOfWeek, newStartTime, newEndTime, facultyId, classroomId, cohortId);
+        telemetryService.recordConflictCheck(!conflictMessages.isEmpty());
+        if (!conflictMessages.isEmpty()) {
+            throw new SchedulingConflictException("Scheduling conflict detected: " + String.join("; ", conflictMessages) + ".");
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> previewConflicts(Long excludeEntryId,
+                                         DayOfWeek dayOfWeek,
+                                         LocalTime newStartTime,
+                                         LocalTime newEndTime,
+                                         Long facultyId,
+                                         Long classroomId,
+                                         Long cohortId) {
+        validateTimeRange(newStartTime, newEndTime);
+        return evaluateConflictMessages(excludeEntryId, dayOfWeek, newStartTime, newEndTime, facultyId, classroomId, cohortId);
+    }
+
+    private List<String> evaluateConflictMessages(Long excludeEntryId,
+                                                  DayOfWeek dayOfWeek,
+                                                  LocalTime newStartTime,
+                                                  LocalTime newEndTime,
+                                                  Long facultyId,
+                                                  Long classroomId,
+                                                  Long cohortId) {
         List<TimetableEntry> overlapping = timetableRepository.findOverlappingConflicts(
                 TimetableStatus.ACTIVE,
                 dayOfWeek,
@@ -200,37 +251,26 @@ public class TimetableService {
                 excludeEntryId
         );
 
-        if (overlapping.isEmpty()) {
-            return;
-        }
-
         List<String> conflictMessages = new ArrayList<>();
         for (TimetableEntry existing : overlapping) {
-            String slot = existing.getDayOfWeek() + " " + existing.getStartTime() + "–" + existing.getEndTime()
-                    + " (" + existing.getCourse().getCode() + ")";
-            if (existing.getFaculty().getId().equals(facultyId)) {
-                conflictMessages.add("Faculty " + existing.getFaculty().getFullName() + " is already scheduled on " + slot);
-            }
-            if (existing.getClassroom().getId().equals(classroomId)) {
-                conflictMessages.add("Classroom " + existing.getClassroom().getRoomCode() + " is already booked on " + slot);
-            }
-            if (existing.getCohort().getId().equals(cohortId)) {
-                conflictMessages.add("Student cohort " + existing.getCohort().getCode() + " already has a class on " + slot);
+            for (ConflictRule rule : conflictRules) {
+                rule.detectConflict(facultyId, classroomId, cohortId, existing)
+                        .ifPresent(conflictMessages::add);
             }
         }
-
-        throw new SchedulingConflictException("Scheduling conflict detected: " + String.join("; ", conflictMessages) + ".");
+        return conflictMessages;
     }
 
     public Map<DayOfWeek, List<TimetableEntry>> groupByWeekday(List<TimetableEntry> entries) {
+        GroupedScheduleIndex<DayOfWeek, TimetableEntry> index = GroupedScheduleIndex.indexAll(
+                entries,
+                TimetableEntry::getDayOfWeek,
+                Comparator.comparing(TimetableEntry::getStartTime)
+        );
         Map<DayOfWeek, List<TimetableEntry>> grouped = new LinkedHashMap<>();
         for (DayOfWeek day : ACADEMIC_DAYS) {
-            grouped.put(day, new ArrayList<>());
+            grouped.put(day, index.getBucket(day));
         }
-        for (TimetableEntry entry : entries) {
-            grouped.computeIfAbsent(entry.getDayOfWeek(), k -> new ArrayList<>()).add(entry);
-        }
-        grouped.values().forEach(list -> list.sort(Comparator.comparing(TimetableEntry::getStartTime)));
         return grouped;
     }
 

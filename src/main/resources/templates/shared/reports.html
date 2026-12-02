@@ -56,6 +56,10 @@
                        class="btn btn-sm btn-outline-success">
                         <i class="bi bi-filetype-csv me-1"></i> Export Attendance CSV
                     </a>
+                    <a th:href="@{/reports/export/attendance(format='json', courseId=${selectedCourseId}, facultyId=${selectedFacultyId}, studentId=${selectedStudentId}, startDate=${startDate}, endDate=${endDate})}"
+                       class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-filetype-json me-1"></i> Export Attendance JSON
+                    </a>
                 </div>
             </div>
 

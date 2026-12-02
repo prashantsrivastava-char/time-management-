@@ -137,6 +137,32 @@ public class AdminTimetableAndWorkloadController {
         return "redirect:/admin/timetable";
     }
 
+    @PostMapping("/timetable/check-conflict")
+    @ResponseBody
+    public java.util.Map<String, Object> previewConflict(@RequestParam(required = false) Long id,
+                                                         @RequestParam(required = false) Long facultyId,
+                                                         @RequestParam(required = false) Long classroomId,
+                                                         @RequestParam(required = false) Long cohortId,
+                                                         @RequestParam(required = false) DayOfWeek dayOfWeek,
+                                                         @RequestParam(required = false) java.time.LocalTime startTime,
+                                                         @RequestParam(required = false) java.time.LocalTime endTime) {
+        java.util.Map<String, Object> response = new java.util.LinkedHashMap<>();
+        if (facultyId == null || classroomId == null || cohortId == null || dayOfWeek == null || startTime == null || endTime == null) {
+            response.put("valid", false);
+            response.put("conflicts", List.of("Select faculty, classroom, cohort, weekday, start time, and end time first."));
+            return response;
+        }
+        try {
+            List<String> conflicts = timetableService.previewConflicts(id, dayOfWeek, startTime, endTime, facultyId, classroomId, cohortId);
+            response.put("valid", conflicts.isEmpty());
+            response.put("conflicts", conflicts);
+        } catch (BusinessValidationException ex) {
+            response.put("valid", false);
+            response.put("conflicts", List.of(ex.getMessage()));
+        }
+        return response;
+    }
+
     @GetMapping("/workload")
     public String facultyWorkload(@RequestParam(required = false) Long departmentId, Model model) {
         model.addAttribute("activeNav", "workload");

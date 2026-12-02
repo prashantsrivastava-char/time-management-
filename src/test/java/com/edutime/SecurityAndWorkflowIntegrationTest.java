@@ -7,6 +7,9 @@ import com.edutime.entity.enums.AttendanceStatus;
 import com.edutime.entity.enums.Role;
 import com.edutime.entity.enums.RoomType;
 import com.edutime.exception.SchedulingConflictException;
+import com.edutime.jdbc.JdbcAnalyticsDao;
+import com.edutime.jdbc.JdbcAuditDao;
+import com.edutime.jdbc.JdbcConnectionProvider;
 import com.edutime.repository.*;
 import com.edutime.security.CustomUserDetails;
 import com.edutime.service.AttendanceService;
@@ -55,6 +58,9 @@ class SecurityAndWorkflowIntegrationTest {
 
     @Autowired private TimetableService timetableService;
     @Autowired private AttendanceService attendanceService;
+    @Autowired private JdbcConnectionProvider jdbcConnectionProvider;
+    @Autowired private JdbcAnalyticsDao jdbcAnalyticsDao;
+    @Autowired private JdbcAuditDao jdbcAuditDao;
 
     private User adminUser;
     private User faculty1;
@@ -355,5 +361,47 @@ class SecurityAndWorkflowIntegrationTest {
         mockMvc.perform(get("/reports/export/attendance.csv").with(user(adminDetails)))
                 .andExpect(status().isOk())
                 .andExpect(header().string("Content-Disposition", containsString("attendance-report.csv")));
+
+        // JSON Export (polymorphic ReportExporter)
+        mockMvc.perform(get("/reports/export/attendance").param("format", "json").with(user(adminDetails)))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Disposition", containsString("attendance-report.json")));
+
+        // Admin Diagnostics UI & Async Task
+        mockMvc.perform(get("/admin/diagnostics").with(user(adminDetails)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("JDBC Connection Metadata")));
+
+        mockMvc.perform(post("/admin/diagnostics/run-async-task").with(user(adminDetails)).with(csrf()))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admin/diagnostics"));
+    }
+
+    @Test
+    void shouldVerifyJdbcDaosJakartaServletsAndConflictPreview() throws Exception {
+        // Pure JDBC metadata & analytics DAOs
+        assertEquals("true", jdbcConnectionProvider.getDatabaseMetadataSummary().get("connectionValid"));
+        assertFalse(jdbcAnalyticsDao.fetchDepartmentAnalytics().isEmpty());
+        assertFalse(jdbcAnalyticsDao.fetchClassroomUtilization().isEmpty());
+        assertTrue(jdbcAnalyticsDao.fetchTableRowCounts().get("users") >= 5L);
+
+        long beforeAuditCount = auditLogRepository.count();
+        jdbcAuditDao.insertAuditRecordWithExplicitTx(
+                "admin@test.edu", "ADMIN", "JDBC_TEST", "System", null, "Explicit JDBC tx test");
+        assertEquals(beforeAuditCount + 1, auditLogRepository.count());
+
+        // Live conflict preview endpoint
+        CustomUserDetails adminDetails = new CustomUserDetails(adminUser);
+        mockMvc.perform(post("/admin/timetable/check-conflict")
+                        .with(user(adminDetails))
+                        .with(csrf())
+                        .param("facultyId", faculty1.getId().toString())
+                        .param("classroomId", room2.getId().toString())
+                        .param("cohortId", cohort2.getId().toString())
+                        .param("dayOfWeek", "MONDAY")
+                        .param("startTime", "09:30")
+                        .param("endTime", "10:30"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("\"valid\":false")));
     }
 }

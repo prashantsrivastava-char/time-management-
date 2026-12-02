@@ -89,9 +89,14 @@
                         </div>
                     </div>
 
-                    <div class="d-flex gap-2 mt-4">
+                    <div id="conflictPreviewAlert" class="alert d-none mt-3 small" role="alert"></div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
                         <button type="submit" class="btn btn-primary">
                             <i class="bi bi-calendar-check me-1"></i> Save Schedule
+                        </button>
+                        <button type="button" id="previewConflictBtn" class="btn btn-outline-info">
+                            <i class="bi bi-search me-1"></i> Check Conflicts Now
                         </button>
                         <a th:href="@{/admin/timetable}" class="btn btn-outline-secondary">Cancel</a>
                     </div>
