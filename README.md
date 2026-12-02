@@ -14,9 +14,13 @@ It replaces scattered spreadsheets and paper registers with one secure portal wh
 - [📁 Simple Project Structure](#-simple-project-structure)
 - [🗄️ Database Design & ER Diagram](#️-database-design--er-diagram)
 - [💻 Prerequisites (Windows)](#-prerequisites-windows)
-- [🚀 How to Run the Project (Step-by-Step for Windows)](#-how-to-run-the-project-step-by-step-for-windows)
+- [⚡ Quick Setup (Windows Double-Click)](#-quick-setup-windows-double-click)
+- [🚀 How to Run Manually (PowerShell Step-by-Step)](#-how-to-run-manually-powershell-step-by-step)
+- [🌐 Localhost Links & Key Pages](#-localhost-links--key-pages)
 - [🔐 Safe First-Time Setup (Without Demo Data)](#-safe-first-time-setup-without-demo-data)
+- [🐳 Optional: Run with Docker](#-optional-run-with-docker)
 - [🧪 Running Automated Tests](#-running-automated-tests)
+- [🛟 Troubleshooting (Common Windows Issues)](#-troubleshooting-common-windows-issues)
 - [📸 Screenshots](#-screenshots)
 - [🔮 Future Improvements](#-future-improvements)
 - [👨‍💻 Author & Project Info](#-author--project-info)
@@ -64,6 +68,8 @@ It replaces scattered spreadsheets and paper registers with one secure portal wh
 
 ```text
 edu-time-management/
+├── setup.bat                      # Windows one-click setup wizard (checks tools & builds .env)
+├── run.bat                        # Windows one-click launcher (starts app at localhost:8080)
 ├── pom.xml                        # Lists Java version and project libraries (Maven config)
 ├── mvnw.cmd                       # Windows Maven Wrapper (downloads Maven automatically)
 ├── .env.example                   # Sample environment variables template
@@ -133,7 +139,21 @@ Before running the project, make sure you have these installed on your Windows c
 
 ---
 
-## 🚀 How to Run the Project (Step-by-Step for Windows)
+## ⚡ Quick Setup (Windows Double-Click)
+
+If you are on **Windows 10 or Windows 11**, you can set up and launch the project without typing PowerShell commands manually:
+
+1. **Double-click `setup.bat`** inside the `edu-time-management` folder.
+   - It automatically checks **Java 21+**, **Maven Wrapper (`mvnw.cmd`)**, and **MySQL 8**.
+   - It asks for your local MySQL username/password (input is hidden) and lets you choose **Development Demo Mode** (`dev`) or **Clean Production Mode** (`prod`).
+   - It saves your choices into a local `.env` file (ignored by Git) without overwriting existing files unless you ask it to.
+2. **Double-click `run.bat`** to start the web application.
+   - Keep the terminal window open while using the app (`Ctrl + C` stops the server).
+3. **Open your browser** to [http://localhost:8080/login](http://localhost:8080/login) and sign in!
+
+---
+
+## 🚀 How to Run Manually (PowerShell Step-by-Step)
 
 The fastest way to try the application locally is **Development Demo Mode (`dev`)**, which automatically creates the `edu_time_db` tables in MySQL and adds sample departments, courses, classrooms, timetables, attendance records, and test logins.
 
@@ -177,9 +197,11 @@ In the **same PowerShell window**, run:
 - Leave this PowerShell window open while using the app. *(Press `Ctrl + C` in PowerShell whenever you want to stop the server.)*
 
 ### Step 5: Open the App in Your Browser
-Open Chrome, Edge, or any browser and go to:
+Once the server is running, open Chrome, Edge, or any browser and click:
 
-👉 **[http://localhost:8080/login](http://localhost:8080/login)**
+- 🌐 **Application Home:** [http://localhost:8080](http://localhost:8080)
+- 🔑 **Login Page:** [http://localhost:8080/login](http://localhost:8080/login)
+- ❤️ **Health Check:** [http://localhost:8080/actuator/health](http://localhost:8080/actuator/health)
 
 #### Development-Only Demo Logins (Active only in `dev` mode)
 Use any of these locally seeded accounts on the login page (password for all demo accounts: **`DemoPass@2026`**):
@@ -191,6 +213,29 @@ Use any of these locally seeded accounts on the login page (password for all dem
 | **Student** | `aarav.sharma@edutime.local` |
 
 > ⚠️ **Important:** Demo accounts are created **only** when `SPRING_PROFILES_ACTIVE=dev` runs on an empty database. Never use `dev` mode or demo passwords in production.
+
+---
+
+## 🌐 Localhost Links & Key Pages
+
+After signing in at [http://localhost:8080/login](http://localhost:8080/login), each role is automatically redirected to its own dashboard. You can also jump directly to any of these local pages:
+
+| Area | Localhost URL | Who can access? |
+|---|---|---|
+| **Login** | [http://localhost:8080/login](http://localhost:8080/login) | Everyone |
+| **Admin Dashboard** | [http://localhost:8080/admin/dashboard](http://localhost:8080/admin/dashboard) | Admin |
+| **Admin User Management** | [http://localhost:8080/admin/users](http://localhost:8080/admin/users) | Admin |
+| **Admin Timetable & Conflict Guard** | [http://localhost:8080/admin/timetable](http://localhost:8080/admin/timetable) | Admin |
+| **Admin Faculty Workload** | [http://localhost:8080/admin/workload](http://localhost:8080/admin/workload) | Admin |
+| **Admin JDBC & Thread Diagnostics** | [http://localhost:8080/admin/diagnostics](http://localhost:8080/admin/diagnostics) | Admin |
+| **Diagnostics Servlet (JSON)** | [http://localhost:8080/servlet/system-diagnostics](http://localhost:8080/servlet/system-diagnostics) | Admin |
+| **Faculty Dashboard** | [http://localhost:8080/faculty/dashboard](http://localhost:8080/faculty/dashboard) | Faculty |
+| **Faculty Attendance Marking** | [http://localhost:8080/faculty/attendance](http://localhost:8080/faculty/attendance) | Faculty |
+| **Student Dashboard** | [http://localhost:8080/student/dashboard](http://localhost:8080/student/dashboard) | Student |
+| **Student My Attendance** | [http://localhost:8080/student/attendance](http://localhost:8080/student/attendance) | Student |
+| **Academic Reports & Exports** | [http://localhost:8080/reports](http://localhost:8080/reports) | Admin & Faculty |
+| **Printable Report View** | [http://localhost:8080/reports/print](http://localhost:8080/reports/print) | Admin & Faculty |
+| **Calendar Export (`.ics`)** | [http://localhost:8080/servlet/timetable-feed?format=ics](http://localhost:8080/servlet/timetable-feed?format=ics) | Any signed-in user |
 
 ---
 
@@ -208,7 +253,20 @@ If you want a **clean production-style database** with your own Administrator ac
    $env:APP_BOOTSTRAP_ADMIN_PASSWORD="YourStrongPassword123!"
    .\mvnw.cmd spring-boot:run
    ```
-3. Sign in at `http://localhost:8080/login` using the admin email and password you configured.
+3. Sign in at [http://localhost:8080/login](http://localhost:8080/login) using the admin email and password you configured.
+
+---
+
+## 🐳 Optional: Run with Docker
+
+If you have **Docker Desktop** installed and prefer not to set up MySQL manually:
+
+1. Copy `.env.example` to `.env` and fill in `DB_PASSWORD`, `SPRING_PROFILES_ACTIVE`, and admin bootstrap values.
+2. In PowerShell inside the project folder, run:
+   ```powershell
+   docker compose up --build
+   ```
+3. Once both `edutime-mysql` and `edutime-app` start, open [http://localhost:8080/login](http://localhost:8080/login).
 
 ---
 
@@ -231,6 +289,23 @@ BUILD SUCCESS
 ```
 
 For a breakdown of all test suites, see [`docs/TESTING.md`](docs/TESTING.md).
+
+---
+
+## 🛟 Troubleshooting (Common Windows Issues)
+
+- **Error: `Communications link failure` or `Connection refused`:**
+  Make sure your **MySQL80** service is running on port `3306` before running `.\mvnw.cmd spring-boot:run`.
+- **Error: `Access denied for user 'root'@'localhost'`:**
+  Double-check that `$env:DB_PASSWORD` in your current PowerShell window matches your MySQL `root` password.
+- **Error: `Web server failed to start. Port 8080 was already in use`:**
+  Another app is using port `8080`. Stop the other app or run on a different port with:
+  ```powershell
+  .\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--server.port=8081"
+  ```
+  Then open [http://localhost:8081/login](http://localhost:8081/login).
+- **Error: `JAVA_HOME is not set` or wrong Java version:**
+  Verify `java -version` shows JDK 21 or newer, or set `$env:JAVA_HOME` to your JDK folder in PowerShell before running `.\mvnw.cmd`.
 
 ---
 
