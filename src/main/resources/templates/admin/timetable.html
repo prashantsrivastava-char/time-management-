@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Timetable Management')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Timetable & Class Scheduling')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Filter Bar -->
+            <div class="edu-card p-3 mb-4">
+                <form th:action="@{/admin/timetable}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-2">
+                        <label for="ttDept" class="form-label small fw-semibold mb-1">Department</label>
+                        <select id="ttDept" name="departmentId" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code}"
+                                    th:selected="${selectedDepartmentId == d.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="ttCourse" class="form-label small fw-semibold mb-1">Course</label>
+                        <select id="ttCourse" name="courseId" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.code}"
+                                    th:selected="${selectedCourseId == c.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="ttFaculty" class="form-label small fw-semibold mb-1">Faculty</label>
+                        <select id="ttFaculty" name="facultyId" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option th:each="f : ${facultyList}" th:value="${f.id}" th:text="${f.fullName}"
+                                    th:selected="${selectedFacultyId == f.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="ttRoom" class="form-label small fw-semibold mb-1">Classroom</label>
+                        <select id="ttRoom" name="classroomId" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option th:each="r : ${classrooms}" th:value="${r.id}" th:text="${r.roomCode}"
+                                    th:selected="${selectedClassroomId == r.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="ttCohort" class="form-label small fw-semibold mb-1">Cohort</label>
+                        <select id="ttCohort" name="cohortId" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option th:each="co : ${cohorts}" th:value="${co.id}" th:text="${co.code}"
+                                    th:selected="${selectedCohortId == co.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-1">
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Apply</button>
+                        <a th:href="@{/admin/timetable}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Weekly Grid -->
+            <div class="edu-card mb-4">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0"><i class="bi bi-grid-3x3-gap me-2 text-primary"></i>Weekly Active Timetable Grid</h2>
+                    <a th:href="@{/admin/timetable/new}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i> Schedule Class
+                    </a>
+                </div>
+                <div class="p-3">
+                    <div class="timetable-grid">
+                        <div class="day-column" th:each="day : ${academicDays}">
+                            <div class="day-column-header" th:text="${day.name()}">MONDAY</div>
+                            <div th:if="${#lists.isEmpty(weeklyGrid.get(day))}" class="small text-secondary text-center py-4">
+                                No classes
+                            </div>
+                            <div class="slot-card" th:each="slot : ${weeklyGrid.get(day)}">
+                                <div class="slot-time" th:text="${slot.startTime + ' – ' + slot.endTime}">09:00 – 10:30</div>
+                                <div class="slot-course" th:text="${slot.course.code + ' · ' + slot.course.name}">CS201</div>
+                                <div class="slot-meta">
+                                    <div><i class="bi bi-person me-1"></i><span th:text="${slot.faculty.fullName}">Faculty</span></div>
+                                    <div><i class="bi bi-geo-alt me-1"></i><span th:text="${slot.classroom.roomCode}">LH-101</span> &middot;
+                                         <span th:text="${slot.cohort.code}">CSE-Y2-A</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Management Table -->
+            <div class="edu-card">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">All Scheduled Entries (<span th:text="${#lists.size(entries)}">0</span>)</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Day &amp; Time</th>
+                            <th>Course</th>
+                            <th>Cohort</th>
+                            <th>Faculty</th>
+                            <th>Classroom</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(entries)}">
+                            <td colspan="7" class="text-center text-secondary py-4">No timetable entries match the selected filters.</td>
+                        </tr>
+                        <tr th:each="e : ${entries}">
+                            <td class="tabular-nums">
+                                <div class="fw-semibold" th:text="${e.dayOfWeek}">MONDAY</div>
+                                <div class="small text-secondary" th:text="${e.startTime + ' – ' + e.endTime}">09:00 – 10:30</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${e.course.code}">CS201</div>
+                                <div class="small text-secondary" th:text="${e.course.name}">Name</div>
+                            </td>
+                            <td><span class="badge text-bg-light border" th:text="${e.cohort.code}">CSE-Y2-A</span></td>
+                            <td class="small" th:text="${e.faculty.fullName}">Faculty</td>
+                            <td class="small" th:text="${e.classroom.roomCode + ' (' + e.classroom.building + ')'}">LH-101</td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${e.status.name() == 'ACTIVE'} ? 'text-bg-success' : 'text-bg-secondary'"
+                                      th:text="${e.status.displayName}">Active</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/timetable/{id}/edit(id=${e.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                                <form th:if="${e.status.name() == 'ACTIVE'}"
+                                      th:action="@{/admin/timetable/{id}/cancel(id=${e.id})}" method="post" class="d-inline"
+                                      data-confirm="Cancel this scheduled class? Historical attendance sessions remain preserved.">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Cancel</button>
+                                </form>
+                                <form th:if="${e.status.name() == 'CANCELLED'}"
+                                      th:action="@{/admin/timetable/{id}/restore(id=${e.id})}" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Restore</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

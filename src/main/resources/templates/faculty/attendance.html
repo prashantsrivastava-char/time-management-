@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Attendance Management')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Class Attendance Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- Open Attendance Sheet -->
+            <div class="edu-card p-3 mb-4">
+                <h2 class="h6 fw-bold mb-3">Open Attendance Sheet for Assigned Class</h2>
+                <form th:action="@{/faculty/attendance/mark}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label for="classSelect" class="form-label small fw-semibold mb-1">Assigned Scheduled Class *</label>
+                        <select id="classSelect" name="timetableEntryId" class="form-select form-select-sm" required>
+                            <option value="">Select class...</option>
+                            <option th:each="c : ${assignedClasses}" th:value="${c.id}"
+                                    th:text="${c.course.code + ' - ' + c.course.name + ' (' + c.dayOfWeek + ' ' + c.startTime + '-' + c.endTime + ', ' + c.cohort.code + ')'}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="sessionDate" class="form-label small fw-semibold mb-1">Session Date *</label>
+                        <input id="sessionDate" type="date" name="date" th:value="${todayDate}" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="col-md-3">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-pencil-square me-1"></i> Open Attendance Sheet
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Filter Recorded Sessions -->
+            <div class="edu-card p-3 mb-3">
+                <form th:action="@{/faculty/attendance}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label for="histCourse" class="form-label small fw-semibold mb-1">Course</label>
+                        <select id="histCourse" name="courseId" class="form-select form-select-sm">
+                            <option value="">All Assigned Courses</option>
+                            <option th:each="a : ${assignedCourses}" th:value="${a.course.id}"
+                                    th:text="${a.course.code + ' - ' + a.course.name}"
+                                    th:selected="${selectedCourseId == a.course.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="histStart" class="form-label small fw-semibold mb-1">From Date</label>
+                        <input id="histStart" type="date" name="startDate" th:value="${startDate}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="histEnd" class="form-label small fw-semibold mb-1">To Date</label>
+                        <input id="histEnd" type="date" name="endDate" th:value="${endDate}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-outline-primary btn-sm">Filter History</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Recorded Sessions Table -->
+            <div class="edu-card">
+                <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Recorded Attendance Sessions</h2></div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Date</th><th>Course</th><th>Cohort &amp; Room</th><th>Topic Covered</th><th class="text-end">Actions</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(sessions)}">
+                            <td colspan="5" class="text-center text-secondary py-4">No recorded attendance sessions found.</td>
+                        </tr>
+                        <tr th:each="s : ${sessions}">
+                            <td class="fw-semibold tabular-nums" th:text="${s.sessionDate}">Date</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${s.timetableEntry.course.code}">CS201</div>
+                                <div class="small text-secondary" th:text="${s.timetableEntry.course.name}">Course</div>
+                            </td>
+                            <td class="small">
+                                <span th:text="${s.timetableEntry.cohort.code}">Cohort</span> &middot;
+                                <span th:text="${s.timetableEntry.classroom.roomCode}">Room</span>
+                            </td>
+                            <td class="small" th:text="${s.topic ?: '—'}">Topic</td>
+                            <td class="text-end">
+                                <a th:href="@{/faculty/attendance/session/{id}(id=${s.id})}" class="btn btn-sm btn-outline-secondary me-1">View</a>
+                                <a th:href="@{/faculty/attendance/mark(timetableEntryId=${s.timetableEntry.id}, date=${s.sessionDate})}"
+                                   class="btn btn-sm btn-outline-primary">Edit</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

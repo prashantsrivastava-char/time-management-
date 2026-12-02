@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Departments')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Departments')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="edu-card p-3">
+                        <h2 class="h6 fw-bold mb-3">Add / Update Department</h2>
+                        <form th:action="@{/admin/departments}" th:object="${departmentForm}" method="post">
+                            <input type="hidden" th:field="*{id}" id="deptId">
+                            <div class="mb-3">
+                                <label for="deptCode" class="form-label small fw-semibold">Department Code *</label>
+                                <input id="deptCode" type="text" th:field="*{code}" class="form-control" placeholder="e.g. CSE" required>
+                                <div class="text-danger small" th:errors="*{code}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="deptName" class="form-label small fw-semibold">Department Name *</label>
+                                <input id="deptName" type="text" th:field="*{name}" class="form-control" required>
+                                <div class="text-danger small" th:errors="*{name}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="deptDesc" class="form-label small fw-semibold">Description</label>
+                                <textarea id="deptDesc" th:field="*{description}" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input id="deptActive" type="checkbox" th:field="*{active}" class="form-check-input">
+                                <label for="deptActive" class="form-check-label small">Active</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Save Department</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="edu-card">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0">Academic Departments</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Description</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(departments)}">
+                                    <td colspan="4" class="text-center text-secondary py-4">No departments created yet.</td>
+                                </tr>
+                                <tr th:each="d : ${departments}">
+                                    <td class="fw-bold" th:text="${d.code}">CSE</td>
+                                    <td class="fw-semibold" th:text="${d.name}">Computer Science</td>
+                                    <td class="small text-secondary" th:text="${d.description}">Desc</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${d.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                                              th:text="${d.active} ? 'Active' : 'Inactive'">Active</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

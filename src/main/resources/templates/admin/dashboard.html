@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Admin Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Administrator Dashboard')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <!-- KPI Cards -->
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl">
+                    <div class="stat-card d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-label">Active Students</div>
+                            <div class="stat-value" th:text="${stats.totalStudents}">0</div>
+                        </div>
+                        <span class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-mortarboard"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl">
+                    <div class="stat-card d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-label">Active Faculty</div>
+                            <div class="stat-value" th:text="${stats.totalFaculty}">0</div>
+                        </div>
+                        <span class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-person-badge"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl">
+                    <div class="stat-card d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-label">Active Courses</div>
+                            <div class="stat-value" th:text="${stats.totalCourses}">0</div>
+                        </div>
+                        <span class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-book"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl">
+                    <div class="stat-card d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-label">Departments</div>
+                            <div class="stat-value" th:text="${stats.totalDepartments}">0</div>
+                        </div>
+                        <span class="stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-building"></i></span>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl">
+                    <div class="stat-card d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="stat-label">Classes Today</div>
+                            <div class="stat-value" th:text="${stats.classesToday}">0</div>
+                        </div>
+                        <span class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-calendar-day"></i></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <!-- Attendance Overview & Upcoming Activities -->
+                <div class="col-lg-6">
+                    <div class="edu-card mb-4">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-pie-chart me-2 text-primary"></i>Institution Attendance Overview</h2>
+                            <a th:href="@{/reports}" class="btn btn-sm btn-outline-primary">View Reports</a>
+                        </div>
+                        <div class="p-3">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="text-secondary">Overall Attendance Rate</span>
+                                <span class="fs-5 fw-bold tabular-nums" th:text="${stats.overallAttendanceRate + '%'}">0%</span>
+                            </div>
+                            <div class="progress mb-3" style="height: 10px;">
+                                <div class="progress-bar bg-primary" role="progressbar"
+                                     th:style="'width:' + ${stats.overallAttendanceRate} + '%'"
+                                     th:aria-valuenow="${stats.overallAttendanceRate}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                            <div class="row text-center g-2">
+                                <div class="col-4">
+                                    <div class="p-2 rounded bg-success bg-opacity-10">
+                                        <div class="small text-secondary">Present</div>
+                                        <div class="fw-bold text-success tabular-nums" th:text="${stats.presentCount}">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded bg-warning bg-opacity-10">
+                                        <div class="small text-secondary">Late</div>
+                                        <div class="fw-bold text-warning tabular-nums" th:text="${stats.lateCount}">0</div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded bg-danger bg-opacity-10">
+                                        <div class="small text-secondary">Absent</div>
+                                        <div class="fw-bold text-danger tabular-nums" th:text="${stats.absentCount}">0</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-megaphone me-2 text-primary"></i>Upcoming Academic Activities</h2>
+                            <a th:href="@{/admin/activities/new}" class="btn btn-sm btn-primary">New Activity</a>
+                        </div>
+                        <div class="p-3">
+                            <div th:if="${#lists.isEmpty(upcomingActivities)}" class="text-secondary small text-center py-3">
+                                No upcoming published activities scheduled.
+                            </div>
+                            <div th:each="act : ${upcomingActivities}" class="border-bottom pb-2 mb-2 last-child-no-border">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="fw-semibold" th:text="${act.title}">Title</div>
+                                    <span class="badge text-bg-light border" th:text="${act.category.displayName}">Category</span>
+                                </div>
+                                <div class="small text-secondary mt-1">
+                                    <i class="bi bi-clock me-1"></i>
+                                    <span th:text="${#temporals.format(act.activityDateTime, 'dd MMM yyyy, HH:mm')}">Date</span>
+                                    &middot; Audience: <span th:text="${act.targetAudience.displayName}">All</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Administrative Activity -->
+                <div class="col-lg-6">
+                    <div class="edu-card h-100">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-activity me-2 text-primary"></i>Recent Administrative Activity</h2>
+                            <a th:href="@{/admin/timetable/new}" class="btn btn-sm btn-outline-primary">Schedule Class</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Action</th>
+                                    <th>Details</th>
+                                    <th>Actor</th>
+                                    <th>When</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(recentAudits)}">
+                                    <td colspan="4" class="text-center text-secondary py-4">No audit activity recorded yet.</td>
+                                </tr>
+                                <tr th:each="log : ${recentAudits}">
+                                    <td><span class="badge text-bg-secondary" th:text="${log.action}">ACTION</span></td>
+                                    <td class="small" th:text="${log.details}">Details</td>
+                                    <td class="small text-secondary" th:text="${log.actorEmail}">Actor</td>
+                                    <td class="small text-secondary tabular-nums"
+                                        th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}">Time</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

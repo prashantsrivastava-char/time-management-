@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Mark Attendance')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Mark / Update Session Attendance')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="edu-card p-3 mb-3">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <div class="fw-bold" th:text="${timetableEntry.course.code + ' - ' + timetableEntry.course.name}">Course</div>
+                        <div class="small text-secondary">
+                            Cohort: <strong th:text="${timetableEntry.cohort.code}">CSE-Y2-A</strong> &middot;
+                            Room: <span th:text="${timetableEntry.classroom.roomCode}">LH-101</span> &middot;
+                            Slot: <span th:text="${timetableEntry.dayOfWeek + ' ' + timetableEntry.startTime + '-' + timetableEntry.endTime}">Slot</span>
+                        </div>
+                    </div>
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-success" data-mark-all="PRESENT">All Present</button>
+                        <button type="button" class="btn btn-outline-warning" data-mark-all="LATE">All Late</button>
+                        <button type="button" class="btn btn-outline-danger" data-mark-all="ABSENT">All Absent</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="edu-card p-4">
+                <form th:action="@{/faculty/attendance/mark}" th:object="${submission}" method="post">
+                    <input type="hidden" th:field="*{timetableEntryId}">
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <label for="attDate" class="form-label fw-semibold">Session Date *</label>
+                            <input id="attDate" type="date" th:field="*{sessionDate}" class="form-control" required readonly>
+                        </div>
+                        <div class="col-md-9">
+                            <label for="attTopic" class="form-label fw-semibold">Topic Covered</label>
+                            <input id="attTopic" type="text" th:field="*{topic}" class="form-control" placeholder="e.g. Graph Traversal & BFS">
+                        </div>
+                    </div>
+
+                    <div th:if="${#lists.isEmpty(submission.entries)}" class="alert alert-warning">
+                        No active enrolled students found for this course and cohort.
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(submission.entries)}" class="table-responsive mb-4">
+                        <table class="table align-middle">
+                            <thead>
+                            <tr>
+                                <th>Student ID</th>
+                                <th>Student Name</th>
+                                <th style="width: 190px;">Status</th>
+                                <th>Remarks</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="item, stat : *{entries}">
+                                <td class="fw-semibold tabular-nums">
+                                    <span th:text="${item.institutionalId}">STU-001</span>
+                                    <input type="hidden" th:field="*{entries[__${stat.index}__].studentId}">
+                                    <input type="hidden" th:field="*{entries[__${stat.index}__].institutionalId}">
+                                    <input type="hidden" th:field="*{entries[__${stat.index}__].studentName}">
+                                </td>
+                                <td class="fw-semibold" th:text="${item.studentName}">Name</td>
+                                <td>
+                                    <select th:field="*{entries[__${stat.index}__].status}"
+                                            class="form-select form-select-sm attendance-status-select"
+                                            th:aria-label="${'Attendance status for ' + item.studentName}">
+                                        <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}"></option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="text" th:field="*{entries[__${stat.index}__].remarks}"
+                                           class="form-control form-control-sm" placeholder="Optional note"
+                                           th:aria-label="${'Remarks for ' + item.studentName}">
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button th:if="${!#lists.isEmpty(submission.entries)}" type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-1"></i> Save Attendance
+                        </button>
+                        <a th:href="@{/faculty/attendance}" class="btn btn-outline-secondary">Back</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Faculty Teaching Hours')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Faculty Scheduled Teaching Hours')}"></header>
+        <main class="app-content">
+            <div class="alert alert-light border small mb-4">
+                <i class="bi bi-info-circle text-primary me-1"></i>
+                <strong>Calculation Basis:</strong> Values below represent <strong>scheduled classroom teaching hours</strong> derived from active timetable periods
+                (using interval merging to prevent double-counting). Administrative, research, or non-teaching employment hours are not tracked here.
+            </div>
+
+            <div class="edu-card p-3 mb-4">
+                <form th:action="@{/admin/workload}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label for="wlDept" class="form-label small fw-semibold mb-1">Filter by Department</label>
+                        <select id="wlDept" name="departmentId" class="form-select form-select-sm">
+                            <option value="">All Departments</option>
+                            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"
+                                    th:selected="${selectedDepartmentId == d.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="edu-card">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">Weekly Faculty Workload Summary</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Faculty</th>
+                            <th>Department</th>
+                            <th>Assigned Courses</th>
+                            <th th:each="day : ${academicDays}" th:text="${#strings.substring(day.name(), 0, 3)}">MON</th>
+                            <th>Weekly Total</th>
+                            <th>Classes</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(workloads)}">
+                            <td colspan="11" class="text-center text-secondary py-4">No active faculty members found.</td>
+                        </tr>
+                        <tr th:each="w : ${workloads}">
+                            <td>
+                                <div class="fw-semibold" th:text="${w.facultyName}">Name</div>
+                                <div class="small text-secondary" th:text="${w.institutionalId}">ID</div>
+                            </td>
+                            <td class="small" th:text="${w.departmentName}">Dept</td>
+                            <td class="small">
+                                <span th:if="${#lists.isEmpty(w.assignedCourseCodes)}" class="text-secondary">—</span>
+                                <span th:each="code : ${w.assignedCourseCodes}" class="badge text-bg-light border me-1" th:text="${code}">CS201</span>
+                            </td>
+                            <td class="small tabular-nums" th:each="day : ${academicDays}" th:text="${w.formatDayHours(day)}">—</td>
+                            <td class="fw-bold text-primary tabular-nums" th:text="${w.weeklyHoursFormatted}">0h 00m</td>
+                            <td class="tabular-nums" th:text="${w.activeClassCount}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

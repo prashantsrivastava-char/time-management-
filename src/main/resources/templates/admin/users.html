@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('User Management')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('User Management')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="edu-card p-3 mb-4">
+                <form th:action="@{/admin/users}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label for="keyword" class="form-label small fw-semibold mb-1">Search Name, Email, or ID</label>
+                        <input id="keyword" type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm"
+                               placeholder="e.g. FAC-101, Priya, email...">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="roleFilter" class="form-label small fw-semibold mb-1">Role</label>
+                        <select id="roleFilter" name="role" class="form-select form-select-sm">
+                            <option value="">All Roles</option>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}"
+                                    th:selected="${selectedRole == r}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="deptFilter" class="form-label small fw-semibold mb-1">Department</label>
+                        <select id="deptFilter" name="departmentId" class="form-select form-select-sm">
+                            <option value="">All Departments</option>
+                            <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"
+                                    th:selected="${selectedDepartmentId == d.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="activeFilter" class="form-label small fw-semibold mb-1">Status</label>
+                        <select id="activeFilter" name="active" class="form-select form-select-sm">
+                            <option value="">All</option>
+                            <option value="true" th:selected="${selectedActive != null and selectedActive}">Active</option>
+                            <option value="false" th:selected="${selectedActive != null and !selectedActive}">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1 d-grid">
+                        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="edu-card">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">Accounts (<span th:text="${userPage.totalElements}">0</span>)</h2>
+                    <a th:href="@{/admin/users/new}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-person-plus me-1"></i> Create User
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Department / Cohort</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${userPage.empty}">
+                            <td colspan="7" class="text-center text-secondary py-4">No user accounts match the current filter.</td>
+                        </tr>
+                        <tr th:each="u : ${userPage.content}">
+                            <td class="fw-semibold tabular-nums" th:text="${u.institutionalId}">ID</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${u.fullName}">Name</div>
+                                <div class="small text-secondary" th:text="${u.designation}">Designation</div>
+                            </td>
+                            <td class="small" th:text="${u.email}">Email</td>
+                            <td><span class="badge text-bg-light border" th:text="${u.role.displayName}">Role</span></td>
+                            <td class="small">
+                                <span th:text="${u.department != null ? u.department.name : 'Institution-wide'}">Dept</span>
+                                <div th:if="${u.cohort != null}" class="text-secondary" th:text="${'Cohort: ' + u.cohort.code}"></div>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${u.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                                      th:text="${u.active} ? 'Active' : 'Inactive'">Active</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/users/{id}/edit(id=${u.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                                <form th:action="@{/admin/users/{id}/toggle-status(id=${u.id})}" method="post" class="d-inline"
+                                      th:attr="data-confirm=${u.active} ? 'Deactivate this account? Historical attendance and schedules will be preserved.' : 'Reactivate this account?'">
+                                    <button type="submit" class="btn btn-sm"
+                                            th:classappend="${u.active} ? 'btn-outline-warning' : 'btn-outline-success'"
+                                            th:text="${u.active} ? 'Deactivate' : 'Activate'">Toggle</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div th:if="${userPage.totalPages > 1}" class="p-3 border-top d-flex justify-content-between align-items-center">
+                    <span class="small text-secondary"
+                          th:text="${'Page ' + (userPage.number + 1) + ' of ' + userPage.totalPages}">Page</span>
+                    <div class="btn-group btn-group-sm">
+                        <a th:if="${userPage.hasPrevious()}"
+                           th:href="@{/admin/users(page=${userPage.number - 1}, keyword=${keyword}, role=${selectedRole}, departmentId=${selectedDepartmentId}, active=${selectedActive})}"
+                           class="btn btn-outline-secondary">Previous</a>
+                        <a th:if="${userPage.hasNext()}"
+                           th:href="@{/admin/users(page=${userPage.number + 1}, keyword=${keyword}, role=${selectedRole}, departmentId=${selectedDepartmentId}, active=${selectedActive})}"
+                           class="btn btn-outline-secondary">Next</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

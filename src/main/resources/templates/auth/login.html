@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Sign In')}"></head>
+<body>
+<div class="login-wrapper">
+    <div class="login-card">
+        <div class="text-center mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3"
+                 style="width: 56px; height: 56px;">
+                <i class="bi bi-calendar2-week-fill fs-3"></i>
+            </div>
+            <h1 class="h4 fw-bold mb-1">Time Management for Educational Institutions</h1>
+            <p class="text-secondary small mb-0">Sign in with your institutional email and password</p>
+        </div>
+
+        <div th:if="${param.error}" class="alert alert-danger py-2 small" role="alert">
+            <i class="bi bi-exclamation-circle me-1"></i>
+            Invalid email address or password, or your account is inactive.
+        </div>
+        <div th:if="${param.logout}" class="alert alert-success py-2 small" role="alert">
+            <i class="bi bi-check-circle me-1"></i>
+            You have been signed out safely.
+        </div>
+
+        <form th:action="@{/login}" method="post" novalidate>
+            <div class="mb-3">
+                <label for="email" class="form-label fw-semibold">Institutional Email</label>
+                <input type="email" id="email" name="email" class="form-control"
+                       placeholder="name@institution.edu" required autofocus autocomplete="username">
+            </div>
+            <div class="mb-4">
+                <label for="password" class="form-label fw-semibold">Password</label>
+                <input type="password" id="password" name="password" class="form-control"
+                       placeholder="Enter your password" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            </button>
+        </form>
+
+        <div th:if="${devDemoEnabled}" class="mt-4 p-3 rounded border bg-light small">
+            <div class="fw-semibold text-dark mb-1">
+                <i class="bi bi-info-circle text-primary me-1"></i>Development Demo Mode Active
+            </div>
+            <p class="text-secondary mb-2">Local development sample accounts (see README for setup details):</p>
+            <ul class="list-unstyled mb-0 text-secondary">
+                <li><strong>Admin:</strong> <code>admin.demo@edutime.local</code></li>
+                <li><strong>Faculty:</strong> <code>priya.nair@edutime.local</code></li>
+                <li><strong>Student:</strong> <code>aarav.sharma@edutime.local</code></li>
+                <li class="mt-1"><strong>Dev Password:</strong> <code>DemoPass@2026</code></li>
+            </ul>
+        </div>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

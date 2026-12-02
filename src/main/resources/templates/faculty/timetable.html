@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Teaching Schedule')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('My Teaching Schedule')}"></header>
+        <main class="app-content">
+            <div class="edu-card mb-4">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">Weekly Teaching Timetable</h2>
+                </div>
+                <div class="p-3">
+                    <div class="timetable-grid">
+                        <div class="day-column" th:each="day : ${academicDays}">
+                            <div class="day-column-header" th:text="${day.name()}">MONDAY</div>
+                            <div th:if="${#lists.isEmpty(weeklyGrid.get(day))}" class="small text-secondary text-center py-4">No classes</div>
+                            <div class="slot-card" th:each="slot : ${weeklyGrid.get(day)}">
+                                <div class="slot-time" th:text="${slot.startTime + ' – ' + slot.endTime}">09:00</div>
+                                <div class="slot-course" th:text="${slot.course.code + ' · ' + slot.course.name}">Course</div>
+                                <div class="slot-meta mb-2">
+                                    <span th:text="${slot.classroom.roomCode}">LH-101</span> &middot;
+                                    <span th:text="${slot.cohort.code}">Cohort</span>
+                                </div>
+                                <a th:href="@{/faculty/attendance/mark(timetableEntryId=${slot.id}, date=${todayDate})}"
+                                   class="btn btn-sm btn-outline-primary w-100">Mark Attendance</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

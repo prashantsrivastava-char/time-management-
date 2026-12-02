@@ -1,290 +1,282 @@
-<div align="center">
+# Time Management for Educational Institutions
 
-# 🎓 EduTime — Academic Operations & Time Management System
-
-[![Java Version](https://img.shields.io/badge/Java-17%2B-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
-[![Architecture](https://img.shields.io/badge/Architecture-Role--Based%20Access-0A66C2?style=for-the-badge)](#-role-based-access-control-rbac)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![Status](https://img.shields.io/badge/Build-Passing-brightgreen.svg?style=for-the-badge)](#-getting-started)
-[![Contributions Welcome](https://img.shields.io/badge/Contributions-Welcome-blue.svg?style=for-the-badge)](CONTRIBUTING.md)
-
-**A unified, role-based academic management platform designed for universities and higher-education institutions to organize class scheduling, track faculty workload hours, monitor student attendance, and coordinate campus academic events.**
-
-[Explore Features](#-key-features) • [Quick Start](#-getting-started) • [RBAC Matrix](#-role-based-access-control-rbac) • [Roadmap](#-roadmap)
-
-</div>
+A centralized academic scheduling, faculty workload tracking, attendance management, and institutional activity portal built with **Java**, **Spring Boot 3.5.9**, **Spring Security 6**, **Spring Data JPA**, **Thymeleaf**, **Bootstrap 5**, and **MySQL 8**.
 
 ---
 
-## 📋 Table of Contents
+## 1. Project Description
 
-- [About the Project](#-about-the-project)
-- [Key Features](#-key-features)
-- [System Architecture](#-system-architecture)
-- [Role-Based Access Control (RBAC)](#-role-based-access-control-rbac)
-- [Demo Credentials](#-demo-credentials)
-- [Getting Started](#-getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Installation & Compilation](#installation--compilation)
-  - [Running the Java Engine](#running-the-java-engine)
-  - [Running the Visual Web Portal](#running-the-visual-web-portal)
-- [Business Logic & Mathematical Formulations](#-business-logic--mathematical-formulations)
-- [Project Structure](#-project-structure)
-- [Roadmap](#-roadmap)
-- [Contributing](#-contributing)
-- [License](#-license)
+Educational institutions need a reliable platform to coordinate class schedules across departments, classrooms, instructors, and student batches while keeping attendance records accurate and accessible. This monolithic Spring MVC web application centralizes timetabling, prevents overlapping resource bookings, calculates faculty scheduled teaching hours, streamlines attendance marking, and delivers role-specific dashboards for **Administrators**, **Faculty**, and **Students**.
 
 ---
 
-## 📖 About the Project
+## 2. Problem Statement
 
-In modern educational institutions, managing time effectively is critical for academic excellence. Scheduling clashes, unmonitored faculty workload hours, untracked student absenteeism, and disconnected event notices often lead to operational friction.
-
-**EduTime** addresses these bottlenecks by providing:
-- **Zero-Conflict Scheduling**: Coordinated timetable management mapped across venues and instructional staff.
-- **Auditable Faculty Hours**: Detailed tracking of instructional hours, laboratory duties, research supervision, and administrative obligations.
-- **Threshold-Driven Attendance Compliance**: Automated calculation of attendance percentages against mandatory institutional benchmarks (e.g., 75% minimum).
-- **Synchronized Campus Calendar**: Broadcasts midterms, symposiums, and academic workshops to all campus stakeholders.
+Traditional spreadsheet-driven or manual scheduling workflows suffer from:
+- Double-booked classrooms, instructors, or student sections due to lack of overlap checks.
+- Difficulty aggregating faculty teaching hours accurately across multiple weekdays and courses.
+- Paper-based or fragmented attendance registers that delay low-attendance detection.
+- Lack of role-scoped access control separating institutional administration, instructor grading/attendance duties, and private student records.
 
 ---
 
-## ✨ Key Features
+## 3. Project Objectives
 
-### 🏛️ 1. Master Class Timetable Management
-- Full lifecycle control for class sessions: Course Code, Title, Faculty In-Charge, Day, Time Interval, and Classroom/Lab.
-- Conflict prevention and day-of-week filtering (`Monday` through `Friday`).
-- Department-wide timetable visibility.
-
-### ⏱️ 2. Faculty Workload & Hour Auditing
-- Multi-category workload logging:
-  - *Lecture Delivery*
-  - *Lab Supervision*
-  - *Curriculum & Exam Grading*
-  - *Research & Departmental Meetings*
-- Real-time weekly progress meter against workload benchmarks (target: 20.0 hours/week).
-- Administrative oversight reports for dean and department heads.
-
-### 📊 3. Student Attendance Registry & Compliance
-- Session-based attendance logging (`Present` / `Absent`) per student and course.
-- Real-time automated percentage calculation.
-- Dynamic compliance warnings:
-  - 🟢 **Good Standing**: $\ge 75\%$
-  - 🟡 **Warning / Needs Improvement**: $< 75\%$ (alerts student to risk of exam disqualification).
-
-### 📅 4. Centralized Academic Activities & Events
-- Campus-wide scheduling for symposiums, midterm examinations, guest lectures, and faculty senate meetings.
-- Includes venue allocation, time slots, and organizing departments.
+- Provide secure, role-based session authentication (`ADMIN`, `FACULTY`, `STUDENT`) with BCrypt password hashing and CSRF protection.
+- Enforce server-side scheduling conflict detection across faculty members, classrooms, and student cohorts.
+- Calculate faculty scheduled teaching hours accurately using non-overlapping interval merging.
+- Enable faculty to mark and update attendance only for their assigned classes while preserving an audit trail.
+- Give students immediate visibility into their personal timetable, attendance percentages, and low-attendance alerts.
 
 ---
 
-## 🏛️ System Architecture
+## 4. Key Features
 
-```mermaid
-flowchart TD
-    subgraph UI ["User Interface Layer"]
-        CLI["Java Console Backend (CLI)"]
-        WEB["Visual Web Portal (HTML5 / Tailwind CSS)"]
-    end
-
-    subgraph Security ["Access Control Layer"]
-        AUTH["Role-Based Authentication Engine"]
-    end
-
-    subgraph Roles ["User Dashboards"]
-        ADMIN["Admin Dashboard (Dean)"]
-        FACULTY["Faculty Dashboard (Professor)"]
-        STUDENT["Student Dashboard (Scholar)"]
-    end
-
-    subgraph Services ["Core Domain Services"]
-        SCHED["Scheduling & Timetable Engine"]
-        HOURS["Faculty Workload Tracker"]
-        ATT["Attendance & Compliance Engine"]
-        CAL["Academic Calendar & Events"]
-    end
-
-    subgraph Storage ["Data Layer (In-Memory / Model Store)"]
-        DB[(Domain Entities & Records)]
-    end
-
-    CLI --> AUTH
-    WEB --> AUTH
-    AUTH -->|Role = ADMIN| ADMIN
-    AUTH -->|Role = FACULTY| FACULTY
-    AUTH -->|Role = STUDENT| STUDENT
-
-    ADMIN --> SCHED
-    ADMIN --> HOURS
-    ADMIN --> ATT
-    ADMIN --> CAL
-
-    FACULTY --> SCHED
-    FACULTY --> HOURS
-    FACULTY --> ATT
-    FACULTY --> CAL
-
-    STUDENT --> SCHED
-    STUDENT --> ATT
-    STUDENT --> CAL
-
-    SCHED --> DB
-    HOURS --> DB
-    ATT --> DB
-    CAL --> DB
-```
+- **Admin Dashboard:** Real-time counts from MySQL (active students, faculty, courses, departments, today's scheduled classes), institution attendance overview, upcoming published activities, and recent administrative audit logs.
+- **User Management:** Paginated user directory with search/filtering by name, email, institutional ID, role, department, and active status; duplicate email/ID validation; safe account activation/deactivation preserving historical records.
+- **Academic Structure Management:** Manage departments, courses, classrooms, student cohorts/sections, faculty-to-course assignments, and student enrollments.
+- **Timetable & Conflict Detection:** Create, edit, cancel, and restore weekly class schedules with interactive weekday grid views, multi-resource filters, and strict backend overlap detection (`existing.startTime < newEndTime AND existing.endTime > newStartTime`).
+- **Faculty Scheduled Teaching Hours:** Daily and weekly teaching workload calculation derived from active timetable periods with interval merging (explicitly distinguished from non-teaching employment hours).
+- **Attendance Management:** Session-based attendance marking (`PRESENT`, `LATE`, `ABSENT`) restricted to assigned faculty, duplicate prevention (`(class_session_id, student_id)`), audit history (`markedBy`, `updatedBy`, `audit_logs`), and consistent percentage calculation.
+- **Student Portal:** Personal weekly timetable, today's classes, course-wise attendance breakdown, date-filtered attendance history, and automatic alerts when below the configurable attendance threshold (default `75%`).
+- **Academic Activities & Announcements:** Draft, publish, and archive announcements targeted by audience (`ALL`, `FACULTY`, `STUDENTS`) and department, with automatic expiration indicators.
+- **Reports & Exports:** Course-wise attendance summaries, low-attendance student lists, faculty workload summaries, date-range attendance logs, print-friendly report view (`/reports/print`), and formula-safe CSV export (`/reports/export/attendance.csv`).
 
 ---
 
-## 🔐 Role-Based Access Control (RBAC)
+## 5. User Roles & Permissions
 
-| Capability / Module | Administrator | Faculty | Student |
-| :--- | :---: | :---: | :---: |
-| **Create / Modify Class Schedules** | ✅ | ❌ | ❌ |
-| **View Master Timetable** | ✅ | ❌ | ❌ |
-| **View Assigned Teaching Timetable** | ✅ | ✅ | ❌ |
-| **View Personal Student Timetable** | ❌ | ❌ | ✅ |
-| **Log Faculty Working Hours** | ❌ | ✅ | ❌ |
-| **Audit All Faculty Hours** | ✅ | ❌ | ❌ |
-| **Mark Student Attendance** | ❌ | ✅ | ❌ |
-| **Review Course Attendance** | ✅ | ✅ | ❌ |
-| **Track Personal Attendance & %** | ❌ | ❌ | ✅ |
-| **Schedule Academic Activities** | ✅ | ❌ | ❌ |
-| **View Academic Calendar / Events** | ✅ | ✅ | ✅ |
+| Role | Permitted Capabilities | Access Restrictions |
+|---|---|---|
+| **ADMIN** | Manage users, departments, courses, classrooms, cohorts, assignments, enrollments, timetables, activities, workload summaries, and institution-wide reports. | Cannot deactivate their own currently signed-in admin account. |
+| **FACULTY** | View assigned teaching schedule, mark/update attendance for assigned classes only, view own scheduled teaching hours, view faculty/all activities, view and export attendance reports scoped to their own classes. | Cannot access `/admin/**`, `/student/**`, or mark/view attendance for another instructor's classes. |
+| **STUDENT** | View personal weekly timetable, today's classes, own course-wise attendance percentages, attendance history, low-attendance warnings, and student/all activities. | Cannot access `/admin/**`, `/faculty/**`, `/reports/**`, or another student's records. |
 
 ---
 
-## 🔑 Demo Credentials
+## 6. Technology Stack
 
-The system includes pre-loaded demonstration accounts:
-
-| Role | Username | Password | Full Name & Title |
-| :--- | :--- | :--- | :--- |
-| **Admin** | `admin` | `admin123` | Dr. Robert Vance *(Dean of Academic Affairs)* |
-| **Faculty** | `prof_smith` | `fac123` | Prof. Alice Smith *(Computer Science Dept)* |
-| **Faculty** | `prof_john` | `fac123` | Prof. John Miller *(Information Technology Dept)* |
-| **Student** | `stu_emma` | `stu123` | Emma Watson *(B.Tech Computer Science)* |
-| **Student** | `stu_david` | `stu123` | David Clark *(B.Tech Computer Science)* |
+- **Language:** Java (compiled with `--release 21` bytecode target; tested on JDK 25 LTS)
+- **Backend Framework:** Spring Boot `3.5.9` (Spring MVC, Spring Data JPA, Spring Security 6, Bean Validation, Actuator)
+- **Database:** MySQL 8 (H2 in MySQL compatibility mode used for isolated automated tests)
+- **ORM:** Hibernate 6 / Spring Data JPA
+- **Frontend:** HTML5, CSS3, JavaScript, Bootstrap `5.3.3`, Bootstrap Icons `1.11.3`, Thymeleaf
+- **Build Tool:** Apache Maven `3.9.9` via included Maven Wrapper (`mvnw` / `mvnw.cmd`)
+- **Testing:** JUnit 5, Mockito, Spring Boot Test (`MockMvc`, Spring Security Test)
 
 ---
 
-## 🚀 Getting Started
+## 7. Architecture Overview
 
-### Prerequisites
-
-- **Java Development Kit (JDK 17 or higher)**  
-  Verify installation:
-  ```bash
-  java -version
-  javac -version
-  ```
-- **Modern Web Browser** (Chrome, Edge, Firefox, or Safari)
-
-### Installation & Compilation
-
-1. Clone or download the repository:
-   ```bash
-   git clone https://github.com/your-username/edutime-institution-management.git
-   cd edutime-institution-management
-   ```
-
-2. Compile the core Java backend:
-   ```bash
-   javac TimeManagementSystem.java
-   ```
-
-### Running the Java Engine
-
-Execute the compiled application:
-```bash
-java TimeManagementSystem
-```
-Follow the interactive CLI menu prompts to log in using any of the [demo credentials](#-demo-credentials).
-
-### Running the Visual Web Portal
-
-1. Locate `index.html` in the root project folder.
-2. Open it directly in your browser:
-   - **Windows**: Double-click `index.html` or run:
-     ```powershell
-     Start-Process index.html
-     ```
-   - **macOS**:
-     ```bash
-     open index.html
-     ```
-   - **Linux**:
-     ```bash
-     xdg-open index.html
-     ```
-3. Use the one-click **Switch View** pill in the top header bar to toggle seamlessly between **Admin**, **Faculty**, and **Student** portals.
-
----
-
-## 📐 Business Logic & Mathematical Formulations
-
-### 1. Student Attendance Percentage
-The cumulative attendance metric for each student across sessions is computed as:
-
-$$\text{Attendance Rate } (\%) = \left( \frac{\sum_{i=1}^{N} \mathbb{I}(\text{session}_i = \text{PRESENT})}{N} \right) \times 100$$
-
-Where:
-- $N$ is the total recorded instructional sessions for the student.
-- $\mathbb{I}$ is the indicator function ($1$ if Present, $0$ if Absent).
-- **Institutional Rule**: If $\text{Attendance Rate} < 75.0\%$, the student status is flagged as **Needs Improvement** with a mandatory exam clearance warning.
-
-### 2. Faculty Academic Workload Computation
-The accumulated workload for any faculty member over a specified evaluation cycle is:
-
-$$\text{Workload}_{\text{total}} = \sum_{k=1}^{M} \text{Hours}_k$$
-
-Where $\text{Hours}_k$ denotes the validated time logged for task category $k$ (e.g., lecture, laboratory supervision, research, or evaluation).
-
----
-
-## 📁 Project Structure
+The application uses a layered monolithic Spring MVC architecture:
 
 ```text
-edutime-institution-management/
-├── TimeManagementSystem.java   # Core Java implementation (100% line-by-line documented)
-├── index.html                  # Responsive visual web portal (Tailwind CSS, Vanilla JS)
-├── README.md                   # Professional project documentation (GitHub standard)
-└── LICENSE                     # MIT License
+Browser (Bootstrap 5 + Thymeleaf)
+        │  HTTP / Session Cookie + CSRF Token
+        ▼
+Spring Security Filter Chain (BCrypt + Role Matchers)
+        │
+        ▼
+Controllers (com.edutime.controller) ──► DTO Validation (@Valid)
+        │
+        ▼
+Services (com.edutime.service) ─────────► @Transactional Business Rules & Conflict Detection
+        │
+        ▼
+Repositories (com.edutime.repository) ──► Spring Data JPA + Fetch Joins
+        │
+        ▼
+MySQL 8 Database (edu_time_db)
 ```
 
 ---
 
-## 🗺️ Roadmap
+## 8. Project Folder Structure
 
-- [x] Role-Based Access Control (Admin, Faculty, Student)
-- [x] Conflict-free Master Class Timetable engine
-- [x] Faculty Workload logging & weekly progress tracking
-- [x] Student Attendance calculator with $\ge 75\%$ compliance warnings
-- [x] Interactive responsive web dashboard
-- [ ] Relational Database integration (PostgreSQL / Spring Data JPA)
-- [ ] REST API endpoints with JWT-based Bearer token authentication
-- [ ] QR code and biometric check-in integration for automated student attendance
-- [ ] Automated SMS / Email alerts for attendance defaulters
+```text
+edu-time-management/
+├── .github/workflows/ci.yml
+├── .mvn/wrapper/maven-wrapper.properties
+├── docs/
+│   ├── ER_DIAGRAM.md
+│   ├── PROJECT_REPORT.md
+│   ├── SCREENSHOTS.md
+│   └── TESTING.md
+├── src/
+│   ├── main/
+│   │   ├── java/com/edutime/
+│   │   │   ├── EduTimeApplication.java
+│   │   │   ├── config/          (AppProperties, SecurityConfig, BootstrapInitializer, DemoDataInitializer)
+│   │   │   ├── controller/      (Auth, Admin, Faculty, Student, Report controllers)
+│   │   │   ├── dto/             (Form & summary DTOs)
+│   │   │   ├── entity/          (JPA entities & enums)
+│   │   │   ├── exception/       (Custom exceptions & GlobalExceptionHandler)
+│   │   │   ├── repository/      (Spring Data JPA repositories)
+│   │   │   ├── security/        (CustomUserDetails, UserDetailsService, SuccessHandler)
+│   │   │   └── service/         (Business logic, conflict detection, workload, attendance, reports)
+│   │   └── resources/
+│   │       ├── application.properties
+│   │       ├── application-dev.properties
+│   │       ├── sql/schema.sql
+│   │       ├── static/css/app.css
+│   │       ├── static/js/app.js
+│   │       └── templates/       (Thymeleaf layouts, auth, admin, faculty, student, shared, error)
+│   └── test/
+│       ├── java/com/edutime/    (Unit & MockMvc integration tests)
+│       └── resources/application-test.properties
+├── .env.example
+├── .gitignore
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── Dockerfile
+├── docker-compose.yml
+├── mvnw
+├── mvnw.cmd
+├── pom.xml
+└── README.md
+```
 
 ---
 
-## 🤝 Contributing
+## 9. Database Design & ER Diagram
 
-Contributions are what make the open-source community an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
+The normalized MySQL 8 schema is provided in [src/main/resources/sql/schema.sql](src/main/resources/sql/schema.sql). A full ER diagram and schema design rationale are documented in [docs/ER_DIAGRAM.md](docs/ER_DIAGRAM.md).
 
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-Distributed under the **MIT License**. See `LICENSE` for more information.
+Core tables:
+- `departments`, `classrooms`, `cohorts`, `courses`
+- `users` (with `role`, optional `department_id`, optional `cohort_id`)
+- `faculty_course_assignments`, `student_enrollments`
+- `timetable_entries` (with `@Version` optimistic locking and weekday/resource indexes)
+- `class_sessions`, `attendance_records` (unique `(class_session_id, student_id)`)
+- `academic_activities`, `audit_logs`
 
 ---
 
-<div align="center">
-  <sub>Built with ❤️ for educational institutions and universities worldwide.</sub>
-</div>
+## 10. Prerequisites (Windows)
+
+- **Java JDK 21+** (verify with `java -version`)
+- **MySQL Server 8.0+** running locally on port `3306` (verify with `mysql --version`)
+- **Maven:** Not required globally; the included `mvnw.cmd` automatically downloads Apache Maven `3.9.9` on first run.
+- **Git** (optional, for version control)
+
+---
+
+## 11. Installation & MySQL Database Setup
+
+1. Clone or open the project folder `edu-time-management`.
+2. Open MySQL Command Line Client or MySQL Workbench and initialize the schema:
+
+```sql
+SOURCE C:/Users/Sahil/.gemini/antigravity/scratch/edu-time-management/src/main/resources/sql/schema.sql;
+```
+
+*(Alternatively, when running with `SPRING_PROFILES_ACTIVE=dev`, Hibernate `ddl-auto=update` creates/updates tables automatically once the database exists or `createDatabaseIfNotExist=true` is in `DB_URL`.)*
+
+---
+
+## 12. Environment Variable Configuration
+
+Copy `.env.example` to `.env` (never commit `.env`) or export environment variables in PowerShell before running.
+
+| Variable | Description | Example |
+|---|---|---|
+| `DB_URL` | MySQL 8 JDBC URL | `jdbc:mysql://localhost:3306/edu_time_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
+| `DB_USERNAME` | MySQL username | `root` |
+| `DB_PASSWORD` | MySQL password | *(your local MySQL password)* |
+| `SPRING_PROFILES_ACTIVE` | `prod` (default) or `dev` | `dev` |
+| `APP_BOOTSTRAP_ADMIN_EMAIL` | Initial admin email on clean DB | `admin@institution.edu` |
+| `APP_BOOTSTRAP_ADMIN_PASSWORD` | Initial admin password (min 8 chars) | *(strong password)* |
+| `APP_BOOTSTRAP_ADMIN_NAME` | Initial admin display name | `System Administrator` |
+| `APP_ATTENDANCE_MIN_PERCENTAGE` | Low-attendance warning threshold | `75.0` |
+| `APP_ATTENDANCE_COUNT_LATE_AS_PRESENT` | Treat `LATE` as attended | `true` |
+| `APP_COOKIE_SECURE` | Set `true` behind HTTPS | `false` |
+
+---
+
+## 13. How to Run on Windows (PowerShell)
+
+### Option A: Safe First-Time Setup (Production-style, Clean Database)
+
+```powershell
+$env:DB_USERNAME="root"
+$env:DB_PASSWORD="your_mysql_password"
+$env:SPRING_PROFILES_ACTIVE="prod"
+$env:APP_BOOTSTRAP_ADMIN_EMAIL="admin@institution.edu"
+$env:APP_BOOTSTRAP_ADMIN_PASSWORD="YourStrongPassword123!"
+
+.\mvnw.cmd spring-boot:run
+```
+
+Then open `http://localhost:8080/login` in your browser.
+
+### Option B: Local Development Demo Mode (`dev` Profile)
+
+```powershell
+$env:DB_USERNAME="root"
+$env:DB_PASSWORD="your_mysql_password"
+$env:SPRING_PROFILES_ACTIVE="dev"
+
+.\mvnw.cmd spring-boot:run
+```
+
+> **Development-Only Notice:** When `SPRING_PROFILES_ACTIVE=dev` is used on an empty database, `DemoDataInitializer` seeds sample departments, courses, classrooms, cohorts, timetable entries, attendance sessions, activities, and local demo accounts hashed with BCrypt. **Never enable the `dev` profile in production.**
+
+#### Development-Only Demo Accounts (Active only when `dev` profile seeds data)
+- **Admin:** `admin.demo@edutime.local`
+- **Faculty:** `priya.nair@edutime.local`, `arjun.mehta@edutime.local`, `sneha.kulkarni@edutime.local`
+- **Student:** `aarav.sharma@edutime.local`, `ananya.verma@edutime.local`, `rohan.iyer@edutime.local`
+- **Local Dev Password:** `DemoPass@2026`
+
+---
+
+## 14. How to Run Automated Tests
+
+Tests run against an isolated in-memory H2 database (`application-test.properties`) and never modify your local MySQL database:
+
+```powershell
+.\mvnw.cmd test
+```
+
+To build the executable JAR after running all tests:
+
+```powershell
+.\mvnw.cmd clean package
+```
+
+See [docs/TESTING.md](docs/TESTING.md) for the complete breakdown of unit and integration test suites.
+
+---
+
+## 15. Sample Workflows
+
+1. **Admin:** Sign in -> Create departments, courses, classrooms, and cohorts -> Create Faculty & Student accounts -> Assign faculty & enroll students -> Schedule classes in `/admin/timetable/new` (overlapping faculty, room, or cohort slots are rejected with detailed conflict diagnostics) -> Monitor faculty teaching hours in `/admin/workload` and publish activities.
+2. **Faculty:** Sign in -> View today's teaching schedule on `/faculty/dashboard` -> Click **Mark Today** (or open `/faculty/attendance`) -> Mark students `PRESENT`, `LATE`, or `ABSENT` with optional remarks -> Save or update session attendance -> Review scoped reports and CSV export.
+3. **Student:** Sign in -> View today's timetable, overall attendance percentage, and any low-attendance alerts on `/student/dashboard` -> Inspect weekly timetable on `/student/timetable` -> Filter attendance history by course and date range on `/student/attendance`.
+
+---
+
+## 16. Known Limitations
+
+- **Concurrent Timetable Creation:** Concurrent *updates* to an existing entry are protected by JPA `@Version` optimistic locking, while concurrent *new* overlapping inserts rely on application-level transaction checks (MySQL standard `UNIQUE` constraints cannot natively express arbitrary `[start_time, end_time)` overlap exclusion).
+- **Recurring Holiday Exceptions:** Timetable entries represent recurring weekly academic schedules; individual session dates are recorded in `class_sessions` only when faculty log attendance.
+- **Teaching Hours Scope:** Faculty workload reports **scheduled classroom teaching hours** only, not office hours, grading, or research hours.
+
+---
+
+## 17. Future Enhancements
+
+- Add academic calendar holiday exclusions and substitute-faculty assignment per individual `ClassSession`.
+- Add password reset / self-service profile password change workflow.
+- Add database-level advisory locking or PostgreSQL exclusion constraints if deployed on PostgreSQL.
+
+---
+
+## 18. Contribution Guidelines
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branch, code quality, and testing expectations.
+
+---
+
+## 19. Screenshots
+
+See [docs/SCREENSHOTS.md](docs/SCREENSHOTS.md) for instructions on capturing and organizing live application screenshots after running locally with MySQL.

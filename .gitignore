@@ -1,30 +1,22 @@
-# Compiled class file
-*.class
+# Compiled output and Maven target
+target/
+!.mvn/wrapper/maven-wrapper.jar
 
-# Log file
-*.log
+# Environment and local secrets
+.env
+.env.local
+*.local.properties
 
-# Package Files #
-*.jar
-*.war
-*.nar
-*.ear
-*.zip
-*.tar.gz
-*.rar
-
-# virtual machine crash logs
-hs_err_pid*
-replay_pid*
-
-# IDE / Editor files
+# IDE and OS files
 .idea/
 *.iml
 .vscode/
 .settings/
-.project
 .classpath
-
-# OS generated files
+.project
 .DS_Store
 Thumbs.db
+
+# Logs
+logs/
+*.log

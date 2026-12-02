@@ -1,0 +1,297 @@
+:root {
+    --edu-navy: #0f172a;
+    --edu-navy-light: #1e293b;
+    --edu-primary: #1d4ed8;
+    --edu-primary-hover: #1e40af;
+    --edu-bg: #f8fafc;
+    --edu-surface: #ffffff;
+    --edu-border: #e2e8f0;
+    --edu-text: #0f172a;
+    --edu-muted: #475569;
+    --sidebar-width: 260px;
+}
+
+body {
+    background-color: var(--edu-bg);
+    color: var(--edu-text);
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+    font-size: 0.94rem;
+    line-height: 1.5;
+}
+
+.app-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Sidebar */
+.app-sidebar {
+    width: var(--sidebar-width);
+    background-color: var(--edu-navy);
+    color: #e2e8f0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    transition: transform 0.2s ease;
+}
+
+.sidebar-brand {
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.sidebar-brand .brand-title {
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: #ffffff;
+    letter-spacing: -0.01em;
+}
+
+.sidebar-brand .brand-subtitle {
+    font-size: 0.75rem;
+    color: #94a3b8;
+}
+
+.sidebar-nav {
+    padding: 0.9rem 0.75rem;
+    flex: 1;
+}
+
+.sidebar-section-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94a3b8;
+    padding: 0.75rem 0.75rem 0.35rem;
+    font-weight: 600;
+}
+
+.sidebar-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.58rem 0.85rem;
+    border-radius: 0.5rem;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.sidebar-link:hover {
+    background-color: var(--edu-navy-light);
+    color: #ffffff;
+}
+
+.sidebar-link.active {
+    background-color: var(--edu-primary);
+    color: #ffffff;
+}
+
+.sidebar-footer {
+    padding: 0.85rem 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+/* Main Content */
+.app-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-topbar {
+    background-color: var(--edu-surface);
+    border-bottom: 1px solid var(--edu-border);
+    padding: 0.75rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.app-content {
+    padding: 1.5rem;
+    flex: 1;
+}
+
+/* Cards & Stats */
+.edu-card {
+    background-color: var(--edu-surface);
+    border: 1px solid var(--edu-border);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.edu-card-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--edu-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.stat-card {
+    background-color: var(--edu-surface);
+    border: 1px solid var(--edu-border);
+    border-radius: 0.75rem;
+    padding: 1.15rem 1.25rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+    height: 100%;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--edu-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.stat-value {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--edu-text);
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.2rem;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+/* Timetable Grid */
+.timetable-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(180px, 1fr));
+    gap: 0.85rem;
+    overflow-x: auto;
+}
+
+.day-column {
+    background-color: #f8fafc;
+    border: 1px solid var(--edu-border);
+    border-radius: 0.65rem;
+    padding: 0.75rem;
+    min-height: 220px;
+}
+
+.day-column-header {
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--edu-navy);
+    padding-bottom: 0.5rem;
+    margin-bottom: 0.65rem;
+    border-bottom: 2px solid var(--edu-primary);
+}
+
+.slot-card {
+    background-color: #ffffff;
+    border: 1px solid var(--edu-border);
+    border-left: 4px solid var(--edu-primary);
+    border-radius: 0.5rem;
+    padding: 0.65rem 0.7rem;
+    margin-bottom: 0.6rem;
+    font-size: 0.84rem;
+}
+
+.slot-time {
+    font-weight: 700;
+    color: var(--edu-primary);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.8rem;
+}
+
+.slot-course {
+    font-weight: 600;
+    color: var(--edu-text);
+    margin: 0.15rem 0;
+}
+
+.slot-meta {
+    font-size: 0.76rem;
+    color: var(--edu-muted);
+}
+
+/* Tables & Forms */
+.table th {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--edu-muted);
+    background-color: #f8fafc;
+    font-weight: 600;
+}
+
+.tabular-nums {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Login Page */
+.login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f1f5f9;
+    padding: 1.5rem;
+}
+
+.login-card {
+    max-width: 460px;
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid var(--edu-border);
+    border-radius: 1rem;
+    box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06);
+    padding: 2rem;
+}
+
+@media (max-width: 991.98px) {
+    .app-sidebar {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 1045;
+        transform: translateX(-100%);
+    }
+    .app-sidebar.show {
+        transform: translateX(0);
+    }
+    .timetable-grid {
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+    }
+}
+
+@media (max-width: 575.98px) {
+    .timetable-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media print {
+    .app-sidebar, .app-topbar, .no-print {
+        display: none !important;
+    }
+    .app-content {
+        padding: 0 !important;
+    }
+    body {
+        background: #ffffff !important;
+    }
+}

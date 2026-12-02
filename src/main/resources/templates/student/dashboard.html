@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Student Dashboard')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Student Dashboard')}"></header>
+        <main class="app-content">
+            <div th:if="${!#lists.isEmpty(lowAttendanceCourses)}" class="alert alert-warning d-flex align-items-start gap-2 mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill fs-5 mt-1"></i>
+                <div>
+                    <strong>Low Attendance Warning:</strong> Your attendance is below the minimum
+                    <span th:text="${minimumThreshold + '%'}">75%</span> threshold in:
+                    <span th:each="lc, st : ${lowAttendanceCourses}">
+                        <strong th:text="${lc.courseCode + ' (' + lc.attendancePercentage + '%)'}">CS201</strong><span th:if="${!st.last}">, </span>
+                    </span>.
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Overall Attendance</div>
+                        <div class="stat-value" th:classappend="${overallPercentage < minimumThreshold and overallPercentage > 0} ? 'text-danger' : 'text-success'"
+                             th:text="${overallPercentage + '%'}">0%</div>
+                        <div class="small text-secondary" th:text="${lateCountedAsPresent} ? 'Includes Present &amp; Late' : 'Present sessions only'">Policy</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Today's Classes</div>
+                        <div class="stat-value" th:text="${#lists.size(todaysClasses)}">0</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Enrolled Courses</div>
+                        <div class="stat-value" th:text="${#lists.size(courseSummaries)}">0</div>
+                    </div>
+                </div>
+                <div class="col-sm-6 col-xl-3">
+                    <div class="stat-card">
+                        <div class="stat-label">Cohort</div>
+                        <div class="stat-value fs-5 mt-2" th:text="${student.cohort != null ? student.cohort.code : 'Unassigned'}">CSE-Y2-A</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="edu-card mb-4">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-calendar-day me-2 text-primary"></i>Today's Timetable</h2>
+                            <a th:href="@{/student/timetable}" class="btn btn-sm btn-outline-primary">Weekly View</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Time</th><th>Course</th><th>Faculty</th><th>Room</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(todaysClasses)}">
+                                    <td colspan="4" class="text-center text-secondary py-4">No classes scheduled for today.</td>
+                                </tr>
+                                <tr th:each="c : ${todaysClasses}">
+                                    <td class="fw-semibold tabular-nums" th:text="${c.startTime + ' – ' + c.endTime}">09:00</td>
+                                    <td class="fw-semibold" th:text="${c.course.code + ' · ' + c.course.name}">Course</td>
+                                    <td class="small" th:text="${c.faculty.fullName}">Faculty</td>
+                                    <td class="small" th:text="${c.classroom.roomCode}">LH-101</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-clipboard-data me-2 text-primary"></i>Course-wise Attendance</h2>
+                            <a th:href="@{/student/attendance}" class="btn btn-sm btn-outline-secondary">Full History</a>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Course</th><th>Attended / Recorded</th><th>Percentage</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(courseSummaries)}">
+                                    <td colspan="4" class="text-center text-secondary py-4">No enrolled courses yet.</td>
+                                </tr>
+                                <tr th:each="s : ${courseSummaries}">
+                                    <td>
+                                        <div class="fw-semibold" th:text="${s.courseCode}">CS201</div>
+                                        <div class="small text-secondary" th:text="${s.courseName}">Name</div>
+                                    </td>
+                                    <td class="tabular-nums" th:text="${s.attendedSessions + ' / ' + s.totalRecordedSessions}">0 / 0</td>
+                                    <td class="fw-bold tabular-nums" th:text="${s.totalRecordedSessions == 0 ? 'N/A' : (s.attendancePercentage + '%')}">0%</td>
+                                    <td>
+                                        <span th:if="${s.totalRecordedSessions == 0}" class="badge text-bg-light border">No Sessions</span>
+                                        <span th:if="${s.totalRecordedSessions > 0 and !s.belowThreshold}" class="badge text-bg-success">On Track</span>
+                                        <span th:if="${s.totalRecordedSessions > 0 and s.belowThreshold}" class="badge text-bg-danger">Below Threshold</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="edu-card mb-4">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history me-2 text-primary"></i>Recent Attendance Records</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Date</th><th>Course</th><th>Status</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(recentRecords)}">
+                                    <td colspan="3" class="text-center text-secondary py-4">No attendance records yet.</td>
+                                </tr>
+                                <tr th:each="r : ${recentRecords}">
+                                    <td class="small tabular-nums" th:text="${r.classSession.sessionDate}">Date</td>
+                                    <td class="small fw-semibold" th:text="${r.classSession.timetableEntry.course.code}">CS201</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${'text-bg-' + r.status.badgeClass}"
+                                              th:text="${r.status.displayName}">Present</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0"><i class="bi bi-megaphone me-2 text-primary"></i>Upcoming Activities</h2>
+                            <a th:href="@{/student/activities}" class="btn btn-sm btn-outline-primary">View All</a>
+                        </div>
+                        <div class="p-3">
+                            <div th:if="${#lists.isEmpty(upcomingActivities)}" class="small text-secondary">No upcoming activities.</div>
+                            <div th:each="act : ${upcomingActivities}" class="border-bottom pb-2 mb-2">
+                                <div class="fw-semibold" th:text="${act.title}">Title</div>
+                                <div class="small text-secondary"
+                                     th:text="${#temporals.format(act.activityDateTime, 'dd MMM yyyy, HH:mm')}">Date</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

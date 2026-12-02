@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Academic Reports')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Academic Reports & Analytics')}"></header>
+        <main class="app-content">
+            <!-- Filters & Export -->
+            <div class="edu-card p-3 mb-4 no-print">
+                <form th:action="@{/reports}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-3">
+                        <label for="repCourse" class="form-label small fw-semibold mb-1">Course</label>
+                        <select id="repCourse" name="courseId" class="form-select form-select-sm">
+                            <option value="">All Courses</option>
+                            <option th:each="c : ${courses}" th:value="${c.id}"
+                                    th:text="${c.code + ' - ' + c.name}"
+                                    th:selected="${selectedCourseId == c.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2" th:if="${isAdmin}">
+                        <label for="repFaculty" class="form-label small fw-semibold mb-1">Faculty</label>
+                        <select id="repFaculty" name="facultyId" class="form-select form-select-sm">
+                            <option value="">All Faculty</option>
+                            <option th:each="f : ${facultyList}" th:value="${f.id}"
+                                    th:text="${f.fullName}" th:selected="${selectedFacultyId == f.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2" th:if="${isAdmin}">
+                        <label for="repStudent" class="form-label small fw-semibold mb-1">Student</label>
+                        <select id="repStudent" name="studentId" class="form-select form-select-sm">
+                            <option value="">All Students</option>
+                            <option th:each="s : ${studentList}" th:value="${s.id}"
+                                    th:text="${s.fullName}" th:selected="${selectedStudentId == s.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label for="repStart" class="form-label small fw-semibold mb-1">From Date</label>
+                        <input id="repStart" type="date" name="startDate" th:value="${startDate}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2">
+                        <label for="repEnd" class="form-label small fw-semibold mb-1">To Date</label>
+                        <input id="repEnd" type="date" name="endDate" th:value="${endDate}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-1 d-grid">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                    </div>
+                </form>
+                <div class="d-flex flex-wrap gap-2 mt-3 pt-2 border-top">
+                    <a th:href="@{/reports/print(courseId=${selectedCourseId}, facultyId=${selectedFacultyId}, studentId=${selectedStudentId}, startDate=${startDate}, endDate=${endDate})}"
+                       target="_blank" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-printer me-1"></i> Print-Friendly View
+                    </a>
+                    <a th:href="@{/reports/export/attendance.csv(courseId=${selectedCourseId}, facultyId=${selectedFacultyId}, studentId=${selectedStudentId}, startDate=${startDate}, endDate=${endDate})}"
+                       class="btn btn-sm btn-outline-success">
+                        <i class="bi bi-filetype-csv me-1"></i> Export Attendance CSV
+                    </a>
+                </div>
+            </div>
+
+            <!-- Course-wise Attendance -->
+            <div class="edu-card mb-4">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">Course-wise Attendance Summary</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Course</th><th>Present</th><th>Late</th><th>Absent</th><th>Total Marks</th><th>Attendance Rate</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(courseSummaries)}">
+                            <td colspan="6" class="text-center text-secondary py-3">No course attendance data available.</td>
+                        </tr>
+                        <tr th:each="c : ${courseSummaries}">
+                            <td class="fw-semibold" th:text="${c.courseCode + ' - ' + c.courseName}">Course</td>
+                            <td class="tabular-nums" th:text="${c.presentCount}">0</td>
+                            <td class="tabular-nums" th:text="${c.lateCount}">0</td>
+                            <td class="tabular-nums" th:text="${c.absentCount}">0</td>
+                            <td class="tabular-nums" th:text="${c.totalRecordedSessions}">0</td>
+                            <td class="fw-bold tabular-nums" th:text="${c.totalRecordedSessions == 0 ? 'N/A' : (c.attendancePercentage + '%')}">0%</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Low Attendance Students -->
+            <div class="edu-card mb-4">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0 text-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Low-Attendance Students (Below <span th:text="${minimumThreshold + '%'}">75%</span>)
+                    </h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Student ID</th><th>Student Name</th><th>Course</th><th>Attended / Total</th><th>Percentage</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(lowAttendanceStudents)}">
+                            <td colspan="5" class="text-center text-secondary py-3">No students currently below threshold.</td>
+                        </tr>
+                        <tr th:each="l : ${lowAttendanceStudents}">
+                            <td class="fw-semibold tabular-nums" th:text="${l.institutionalId}">ID</td>
+                            <td th:text="${l.studentName}">Name</td>
+                            <td class="small" th:text="${l.courseCode + ' - ' + l.courseName}">Course</td>
+                            <td class="tabular-nums" th:text="${l.attendedSessions + ' / ' + l.totalSessions}">0 / 0</td>
+                            <td class="fw-bold text-danger tabular-nums" th:text="${l.attendancePercentage + '%'}">0%</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Faculty Workload & Timetable Summary -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-6">
+                    <div class="edu-card h-100">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Faculty Teaching Workload</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Faculty</th><th>Classes</th><th>Scheduled Weekly Hours</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="w : ${facultyWorkloads}">
+                                    <td class="fw-semibold" th:text="${w.facultyName}">Name</td>
+                                    <td class="tabular-nums" th:text="${w.activeClassCount}">0</td>
+                                    <td class="fw-bold text-primary tabular-nums" th:text="${w.weeklyHoursFormatted}">0h 00m</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="edu-card h-100">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Active Timetable Summary</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Day &amp; Time</th><th>Course</th><th>Cohort</th><th>Room</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="t : ${timetableSummary}">
+                                    <td class="small tabular-nums" th:text="${t.dayOfWeek + ' ' + t.startTime + '-' + t.endTime}">Time</td>
+                                    <td class="small fw-semibold" th:text="${t.course.code}">CS201</td>
+                                    <td class="small" th:text="${t.cohort.code}">Cohort</td>
+                                    <td class="small" th:text="${t.classroom.roomCode}">Room</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filtered Student Attendance Records -->
+            <div class="edu-card">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">Detailed Attendance Records (<span th:text="${#lists.size(attendanceRecords)}">0</span>)</h2>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Date</th><th>Course</th><th>Student</th><th>Status</th><th>Instructor</th><th>Remarks</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(attendanceRecords)}">
+                            <td colspan="6" class="text-center text-secondary py-3">No attendance records match your criteria.</td>
+                        </tr>
+                        <tr th:each="r : ${attendanceRecords}">
+                            <td class="small tabular-nums" th:text="${r.classSession.sessionDate}">Date</td>
+                            <td class="small fw-semibold" th:text="${r.classSession.timetableEntry.course.code}">Course</td>
+                            <td class="small" th:text="${r.student.fullName + ' (' + r.student.institutionalId + ')'}">Student</td>
+                            <td>
+                                <span class="badge" th:classappend="${'text-bg-' + r.status.badgeClass}"
+                                      th:text="${r.status.displayName}">Status</span>
+                            </td>
+                            <td class="small" th:text="${r.classSession.timetableEntry.faculty.fullName}">Faculty</td>
+                            <td class="small text-secondary" th:text="${r.remarks ?: '—'}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

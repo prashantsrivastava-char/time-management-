@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Attendance')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('My Attendance Records')}"></header>
+        <main class="app-content">
+            <div class="alert alert-light border small mb-4">
+                <i class="bi bi-info-circle text-primary me-1"></i>
+                <strong>Policy:</strong> Attendance Percentage = (Attended Sessions / Total Recorded Sessions) &times; 100.
+                <span th:text="${lateCountedAsPresent} ? 'LATE marks are counted as attended sessions.' : 'Only PRESENT marks are counted as attended sessions.'">Policy</span>
+                Minimum required threshold: <strong th:text="${minimumThreshold + '%'}">75%</strong>.
+            </div>
+
+            <div class="edu-card mb-4">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">Course Summary</h2>
+                    <span class="fw-bold">Overall: <span class="text-primary" th:text="${overallPercentage + '%'}">0%</span></span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Course</th><th>Present</th><th>Late</th><th>Absent</th><th>Total Recorded</th><th>Percentage</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(summaries)}">
+                            <td colspan="7" class="text-center text-secondary py-4">No enrolled courses found.</td>
+                        </tr>
+                        <tr th:each="s : ${summaries}">
+                            <td>
+                                <div class="fw-semibold" th:text="${s.courseCode + ' - ' + s.courseName}">Course</div>
+                            </td>
+                            <td class="tabular-nums text-success fw-semibold" th:text="${s.presentCount}">0</td>
+                            <td class="tabular-nums text-warning fw-semibold" th:text="${s.lateCount}">0</td>
+                            <td class="tabular-nums text-danger fw-semibold" th:text="${s.absentCount}">0</td>
+                            <td class="tabular-nums" th:text="${s.totalRecordedSessions}">0</td>
+                            <td class="fw-bold tabular-nums" th:text="${s.totalRecordedSessions == 0 ? 'N/A' : (s.attendancePercentage + '%')}">0%</td>
+                            <td>
+                                <span th:if="${s.totalRecordedSessions == 0}" class="badge text-bg-light border">No Sessions</span>
+                                <span th:if="${s.totalRecordedSessions > 0 and !s.belowThreshold}" class="badge text-bg-success">Satisfactory</span>
+                                <span th:if="${s.totalRecordedSessions > 0 and s.belowThreshold}" class="badge text-bg-danger">Low Attendance</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="edu-card p-3 mb-3">
+                <form th:action="@{/student/attendance}" method="get" class="row g-2 align-items-end">
+                    <div class="col-md-4">
+                        <label for="stuCourseFilter" class="form-label small fw-semibold mb-1">Course</label>
+                        <select id="stuCourseFilter" name="courseId" class="form-select form-select-sm">
+                            <option value="">All Enrolled Courses</option>
+                            <option th:each="en : ${enrollments}" th:value="${en.course.id}"
+                                    th:text="${en.course.code + ' - ' + en.course.name}"
+                                    th:selected="${selectedCourseId == en.course.id}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="stuStart" class="form-label small fw-semibold mb-1">From Date</label>
+                        <input id="stuStart" type="date" name="startDate" th:value="${startDate}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-3">
+                        <label for="stuEnd" class="form-label small fw-semibold mb-1">To Date</label>
+                        <input id="stuEnd" type="date" name="endDate" th:value="${endDate}" class="form-control form-control-sm">
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="edu-card">
+                <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Attendance History by Date</h2></div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Date</th><th>Course</th><th>Topic</th><th>Instructor</th><th>Status</th><th>Remarks</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(history)}">
+                            <td colspan="6" class="text-center text-secondary py-4">No attendance records match your filter.</td>
+                        </tr>
+                        <tr th:each="r : ${history}">
+                            <td class="fw-semibold tabular-nums" th:text="${r.classSession.sessionDate}">Date</td>
+                            <td th:text="${r.classSession.timetableEntry.course.code + ' - ' + r.classSession.timetableEntry.course.name}">Course</td>
+                            <td class="small" th:text="${r.classSession.topic ?: '—'}">Topic</td>
+                            <td class="small" th:text="${r.classSession.timetableEntry.faculty.fullName}">Faculty</td>
+                            <td>
+                                <span class="badge" th:classappend="${'text-bg-' + r.status.badgeClass}"
+                                      th:text="${r.status.displayName}">Present</span>
+                            </td>
+                            <td class="small text-secondary" th:text="${r.remarks ?: '—'}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Teaching Hours')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Scheduled Teaching Hours')}"></header>
+        <main class="app-content">
+            <div class="alert alert-light border small mb-4">
+                <i class="bi bi-info-circle text-primary me-1"></i>
+                Calculated solely from your active scheduled classes (non-teaching office or research hours are not included).
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-label">Weekly Teaching Total</div>
+                        <div class="stat-value text-primary" th:text="${workload.weeklyHoursFormatted}">0h 00m</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-label">Scheduled Weekly Periods</div>
+                        <div class="stat-value" th:text="${workload.activeClassCount}">0</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-label">Decimal Equivalent</div>
+                        <div class="stat-value" th:text="${workload.weeklyHoursDecimal + ' hrs'}">0 hrs</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="edu-card">
+                <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Daily Scheduled Teaching Breakdown</h2></div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr><th>Weekday</th><th>Scheduled Teaching Duration</th></tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="day : ${academicDays}">
+                            <td class="fw-semibold" th:text="${day.name()}">MONDAY</td>
+                            <td class="tabular-nums" th:text="${workload.formatDayHours(day)}">—</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

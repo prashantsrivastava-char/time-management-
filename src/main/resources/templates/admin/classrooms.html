@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Classrooms & Cohorts')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Classrooms & Student Cohorts')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4">
+                <!-- Classrooms -->
+                <div class="col-lg-6">
+                    <div class="edu-card p-3 mb-3">
+                        <h2 class="h6 fw-bold mb-3">Add Classroom</h2>
+                        <form th:action="@{/admin/classrooms}" th:object="${classroomForm}" method="post" class="row g-2">
+                            <div class="col-md-4">
+                                <label for="roomCode" class="form-label small fw-semibold">Room Code *</label>
+                                <input id="roomCode" type="text" th:field="*{roomCode}" class="form-control form-control-sm" placeholder="LH-105" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="building" class="form-label small fw-semibold">Building *</label>
+                                <input id="building" type="text" th:field="*{building}" class="form-control form-control-sm" placeholder="Block A" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="capacity" class="form-label small fw-semibold">Capacity *</label>
+                                <input id="capacity" type="number" min="1" max="1000" th:field="*{capacity}" class="form-control form-control-sm" required>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="roomType" class="form-label small fw-semibold">Room Type *</label>
+                                <select id="roomType" th:field="*{roomType}" class="form-select form-select-sm">
+                                    <option th:each="rt : ${roomTypes}" th:value="${rt}" th:text="${rt.displayName}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Add Room</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Classrooms</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Code</th><th>Building</th><th>Type</th><th>Capacity</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="r : ${classrooms}">
+                                    <td class="fw-bold" th:text="${r.roomCode}">LH-101</td>
+                                    <td class="small" th:text="${r.building}">Block A</td>
+                                    <td class="small" th:text="${r.roomType.displayName}">Lecture Hall</td>
+                                    <td class="tabular-nums" th:text="${r.capacity}">60</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cohorts -->
+                <div class="col-lg-6">
+                    <div class="edu-card p-3 mb-3">
+                        <h2 class="h6 fw-bold mb-3">Add Student Cohort / Section</h2>
+                        <form th:action="@{/admin/cohorts}" th:object="${cohortForm}" method="post" class="row g-2">
+                            <div class="col-md-4">
+                                <label for="cohortCode" class="form-label small fw-semibold">Cohort Code *</label>
+                                <input id="cohortCode" type="text" th:field="*{code}" class="form-control form-control-sm" placeholder="CSE-Y2-B" required>
+                            </div>
+                            <div class="col-md-8">
+                                <label for="cohortName" class="form-label small fw-semibold">Cohort Name *</label>
+                                <input id="cohortName" type="text" th:field="*{name}" class="form-control form-control-sm" placeholder="B.Tech CSE Year 2 - Section B" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="cohortDept" class="form-label small fw-semibold">Department *</label>
+                                <select id="cohortDept" th:field="*{departmentId}" class="form-select form-select-sm" required>
+                                    <option value="">Select department</option>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="cohortTerm" class="form-label small fw-semibold">Term *</label>
+                                <input id="cohortTerm" type="text" th:field="*{academicTerm}" class="form-control form-control-sm" placeholder="2026-2027 Odd" required>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Add</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Student Cohorts</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Code</th><th>Name</th><th>Department</th><th>Term</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="co : ${cohorts}">
+                                    <td class="fw-bold" th:text="${co.code}">CSE-Y2-A</td>
+                                    <td class="small" th:text="${co.name}">Name</td>
+                                    <td class="small" th:text="${co.department.code}">CSE</td>
+                                    <td class="small" th:text="${co.academicTerm}">Term</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

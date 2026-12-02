@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Academic Activities')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Academic Activities & Announcements')}"></header>
+        <main class="app-content">
+            <div th:if="${#lists.isEmpty(activities)}" class="edu-card p-5 text-center text-secondary">
+                No published announcements or academic activities available for your profile yet.
+            </div>
+
+            <div class="row g-3" th:if="${!#lists.isEmpty(activities)}">
+                <div class="col-md-6" th:each="a : ${activities}">
+                    <div class="edu-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h2 class="h6 fw-bold mb-0" th:text="${a.title}">Title</h2>
+                            <div class="d-flex gap-1">
+                                <span class="badge text-bg-light border" th:text="${a.category.displayName}">Category</span>
+                                <span th:if="${a.expired}" class="badge text-bg-secondary">Completed</span>
+                            </div>
+                        </div>
+                        <p class="small text-secondary mb-3" th:text="${a.description}">Description</p>
+                        <div class="small text-muted border-top pt-2 d-flex flex-wrap justify-content-between gap-2">
+                            <span>
+                                <i class="bi bi-calendar-event me-1"></i>
+                                <span th:text="${#temporals.format(a.activityDateTime, 'dd MMM yyyy, HH:mm')}">Date</span>
+                            </span>
+                            <span th:text="${a.department != null ? a.department.name : 'Institution-wide'}">Scope</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

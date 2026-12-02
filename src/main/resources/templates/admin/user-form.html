@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit User' : 'Create User')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar(${isEdit} ? 'Edit User Account' : 'Create User Account')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="edu-card p-4" style="max-width: 780px;">
+                <div th:if="${isEdit and hasReferences}" class="alert alert-info small mb-3">
+                    <i class="bi bi-shield-check me-1"></i>
+                    This user has historical schedule, enrollment, or attendance references and cannot be deleted; use Active status to deactivate safely.
+                </div>
+
+                <form th:action="${isEdit} ? @{/admin/users/{id}(id=${userForm.id})} : @{/admin/users}"
+                      th:object="${userForm}" method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="institutionalId" class="form-label fw-semibold">Institutional ID *</label>
+                            <input id="institutionalId" type="text" th:field="*{institutionalId}" class="form-control"
+                                   placeholder="e.g. FAC-105 or STU-2026-010" required>
+                            <div class="text-danger small mt-1" th:errors="*{institutionalId}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="fullName" class="form-label fw-semibold">Full Name *</label>
+                            <input id="fullName" type="text" th:field="*{fullName}" class="form-control" required>
+                            <div class="text-danger small mt-1" th:errors="*{fullName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label fw-semibold">Email Address *</label>
+                            <input id="email" type="email" th:field="*{email}" class="form-control" required>
+                            <div class="text-danger small mt-1" th:errors="*{email}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="password" class="form-label fw-semibold">
+                                Password <span th:text="${isEdit} ? '(leave blank to keep current)' : '*'">*</span>
+                            </label>
+                            <input id="password" type="password" th:field="*{password}" class="form-control"
+                                   th:required="${!isEdit}" minlength="8" autocomplete="new-password">
+                            <div class="text-danger small mt-1" th:errors="*{password}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="role" class="form-label fw-semibold">Role *</label>
+                            <select id="role" th:field="*{role}" class="form-select" required>
+                                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.displayName}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:errors="*{role}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="departmentId" class="form-label fw-semibold">Department</label>
+                            <select id="departmentId" th:field="*{departmentId}" class="form-select">
+                                <option value="">None / Institution-wide</option>
+                                <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="cohortId" class="form-label fw-semibold">Student Cohort</label>
+                            <select id="cohortId" th:field="*{cohortId}" class="form-select">
+                                <option value="">Not Applicable</option>
+                                <option th:each="c : ${cohorts}" th:value="${c.id}" th:text="${c.code + ' (' + c.name + ')'}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="designation" class="form-label fw-semibold">Designation / Program</label>
+                            <input id="designation" type="text" th:field="*{designation}" class="form-control"
+                                   placeholder="e.g. Assistant Professor, B.Tech CSE">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label fw-semibold">Phone</label>
+                            <input id="phone" type="text" th:field="*{phone}" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <div class="form-check">
+                                <input id="active" type="checkbox" th:field="*{active}" class="form-check-input">
+                                <label for="active" class="form-check-label">Account is active and permitted to sign in</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check2 me-1"></i> Save User
+                        </button>
+                        <a th:href="@{/admin/users}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

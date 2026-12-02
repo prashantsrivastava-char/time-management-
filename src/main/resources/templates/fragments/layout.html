@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle + ' | EduTime Management'}">EduTime Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link th:href="@{/css/app.css}" rel="stylesheet">
+</head>
+<body>
+
+<aside id="appSidebar" class="app-sidebar" th:fragment="sidebar(activeNav)">
+    <div class="sidebar-brand">
+        <div class="d-flex align-items-center gap-2">
+            <i class="bi bi-calendar2-week-fill text-primary fs-4"></i>
+            <div>
+                <div class="brand-title">EduTime</div>
+                <div class="brand-subtitle">Academic Time Management</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav" aria-label="Main Navigation">
+        <!-- ADMIN NAVIGATION -->
+        <div sec:authorize="hasRole('ADMIN')">
+            <div class="sidebar-section-label">Overview</div>
+            <a th:href="@{/admin/dashboard}" class="sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">
+                <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            </a>
+
+            <div class="sidebar-section-label">Institution Setup</div>
+            <a th:href="@{/admin/users}" class="sidebar-link" th:classappend="${activeNav == 'users'} ? ' active'">
+                <i class="bi bi-people"></i><span>Users</span>
+            </a>
+            <a th:href="@{/admin/departments}" class="sidebar-link" th:classappend="${activeNav == 'departments'} ? ' active'">
+                <i class="bi bi-building"></i><span>Departments</span>
+            </a>
+            <a th:href="@{/admin/courses}" class="sidebar-link" th:classappend="${activeNav == 'courses'} ? ' active'">
+                <i class="bi bi-book"></i><span>Courses</span>
+            </a>
+            <a th:href="@{/admin/classrooms}" class="sidebar-link" th:classappend="${activeNav == 'classrooms'} ? ' active'">
+                <i class="bi bi-door-open"></i><span>Rooms &amp; Cohorts</span>
+            </a>
+            <a th:href="@{/admin/assignments}" class="sidebar-link" th:classappend="${activeNav == 'assignments'} ? ' active'">
+                <i class="bi bi-diagram-3"></i><span>Assignments</span>
+            </a>
+
+            <div class="sidebar-section-label">Scheduling &amp; Operations</div>
+            <a th:href="@{/admin/timetable}" class="sidebar-link" th:classappend="${activeNav == 'timetable'} ? ' active'">
+                <i class="bi bi-calendar3"></i><span>Timetable</span>
+            </a>
+            <a th:href="@{/admin/workload}" class="sidebar-link" th:classappend="${activeNav == 'workload'} ? ' active'">
+                <i class="bi bi-clock-history"></i><span>Faculty Hours</span>
+            </a>
+            <a th:href="@{/admin/activities}" class="sidebar-link" th:classappend="${activeNav == 'activities'} ? ' active'">
+                <i class="bi bi-megaphone"></i><span>Activities</span>
+            </a>
+            <a th:href="@{/reports}" class="sidebar-link" th:classappend="${activeNav == 'reports'} ? ' active'">
+                <i class="bi bi-bar-chart-line"></i><span>Reports</span>
+            </a>
+        </div>
+
+        <!-- FACULTY NAVIGATION -->
+        <div sec:authorize="hasRole('FACULTY')">
+            <div class="sidebar-section-label">Faculty Workspace</div>
+            <a th:href="@{/faculty/dashboard}" class="sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">
+                <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            </a>
+            <a th:href="@{/faculty/timetable}" class="sidebar-link" th:classappend="${activeNav == 'timetable'} ? ' active'">
+                <i class="bi bi-calendar3"></i><span>Teaching Schedule</span>
+            </a>
+            <a th:href="@{/faculty/attendance}" class="sidebar-link" th:classappend="${activeNav == 'attendance'} ? ' active'">
+                <i class="bi bi-check2-square"></i><span>Attendance</span>
+            </a>
+            <a th:href="@{/faculty/workload}" class="sidebar-link" th:classappend="${activeNav == 'workload'} ? ' active'">
+                <i class="bi bi-clock-history"></i><span>Teaching Hours</span>
+            </a>
+            <a th:href="@{/faculty/activities}" class="sidebar-link" th:classappend="${activeNav == 'activities'} ? ' active'">
+                <i class="bi bi-megaphone"></i><span>Activities</span>
+            </a>
+            <a th:href="@{/reports}" class="sidebar-link" th:classappend="${activeNav == 'reports'} ? ' active'">
+                <i class="bi bi-bar-chart-line"></i><span>Reports</span>
+            </a>
+        </div>
+
+        <!-- STUDENT NAVIGATION -->
+        <div sec:authorize="hasRole('STUDENT')">
+            <div class="sidebar-section-label">Student Portal</div>
+            <a th:href="@{/student/dashboard}" class="sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">
+                <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+            </a>
+            <a th:href="@{/student/timetable}" class="sidebar-link" th:classappend="${activeNav == 'timetable'} ? ' active'">
+                <i class="bi bi-calendar3"></i><span>My Timetable</span>
+            </a>
+            <a th:href="@{/student/attendance}" class="sidebar-link" th:classappend="${activeNav == 'attendance'} ? ' active'">
+                <i class="bi bi-clipboard-check"></i><span>My Attendance</span>
+            </a>
+            <a th:href="@{/student/activities}" class="sidebar-link" th:classappend="${activeNav == 'activities'} ? ' active'">
+                <i class="bi bi-megaphone"></i><span>Activities</span>
+            </a>
+        </div>
+    </nav>
+
+    <div class="sidebar-footer">
+        <div class="fw-semibold text-white" sec:authentication="principal.fullName">User</div>
+        <div class="small" sec:authentication="principal.institutionalId">ID</div>
+    </div>
+</aside>
+
+<header class="app-topbar" th:fragment="topbar(pageHeading)">
+    <div class="d-flex align-items-center gap-3">
+        <button id="sidebarToggleBtn" class="btn btn-outline-secondary btn-sm d-lg-none" type="button" aria-label="Toggle navigation menu">
+            <i class="bi bi-list fs-5"></i>
+        </button>
+        <h1 class="h5 mb-0 fw-bold" th:text="${pageHeading}">Dashboard</h1>
+    </div>
+
+    <div class="d-flex align-items-center gap-3">
+        <span class="badge text-bg-light border px-2 py-1" sec:authentication="principal.role.displayName">Role</span>
+        <form th:action="@{/logout}" method="post" class="mb-0">
+            <button type="submit" class="btn btn-outline-danger btn-sm">
+                <i class="bi bi-box-arrow-right me-1"></i>Sign Out
+            </button>
+        </form>
+    </div>
+</header>
+
+<div th:fragment="alerts">
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show d-flex align-items-center" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>
+        <span th:text="${successMessage}">Success</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show d-flex align-items-center" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <span th:text="${errorMessage}">Error</span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>
+
+<div th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/app.js}"></script>
+</div>
+
+</body>
+</html>

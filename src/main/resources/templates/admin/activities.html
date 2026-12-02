@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Academic Activities')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Academic Activities & Announcements')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="edu-card">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">All Announcements &amp; Activities</h2>
+                    <a th:href="@{/admin/activities/new}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-lg me-1"></i> New Activity
+                    </a>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Audience</th>
+                            <th>Schedule</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(activities)}">
+                            <td colspan="6" class="text-center text-secondary py-4">No activities created yet.</td>
+                        </tr>
+                        <tr th:each="a : ${activities}">
+                            <td>
+                                <div class="fw-semibold" th:text="${a.title}">Title</div>
+                                <div class="small text-secondary" th:text="${a.department != null ? a.department.name : 'Institution-wide'}">Scope</div>
+                            </td>
+                            <td><span class="badge text-bg-light border" th:text="${a.category.displayName}">Category</span></td>
+                            <td class="small" th:text="${a.targetAudience.displayName}">All</td>
+                            <td class="small tabular-nums">
+                                <span th:text="${#temporals.format(a.activityDateTime, 'dd MMM yyyy, HH:mm')}">Date</span>
+                                <span th:if="${a.expired}" class="badge text-bg-secondary ms-1">Expired</span>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${a.status.name() == 'PUBLISHED'} ? 'text-bg-success' : (${a.status.name() == 'DRAFT'} ? 'text-bg-warning' : 'text-bg-secondary')"
+                                      th:text="${a.status.displayName}">Published</span>
+                            </td>
+                            <td class="text-end">
+                                <a th:href="@{/admin/activities/{id}/edit(id=${a.id})}" class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                                <form th:if="${a.status.name() != 'ARCHIVED'}"
+                                      th:action="@{/admin/activities/{id}/archive(id=${a.id})}" method="post" class="d-inline"
+                                      data-confirm="Archive this academic activity?">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Archive</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

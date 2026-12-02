@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Timetable')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('My Weekly Timetable')}"></header>
+        <main class="app-content">
+            <div class="edu-card">
+                <div class="edu-card-header">
+                    <h2 class="h6 fw-bold mb-0">Personal Class Schedule</h2>
+                </div>
+                <div class="p-3">
+                    <div class="timetable-grid">
+                        <div class="day-column" th:each="day : ${academicDays}">
+                            <div class="day-column-header" th:text="${day.name()}">MONDAY</div>
+                            <div th:if="${#lists.isEmpty(weeklyGrid.get(day))}" class="small text-secondary text-center py-4">No classes</div>
+                            <div class="slot-card" th:each="slot : ${weeklyGrid.get(day)}">
+                                <div class="slot-time" th:text="${slot.startTime + ' – ' + slot.endTime}">09:00</div>
+                                <div class="slot-course" th:text="${slot.course.code + ' · ' + slot.course.name}">Course</div>
+                                <div class="slot-meta">
+                                    <div><i class="bi bi-person me-1"></i><span th:text="${slot.faculty.fullName}">Faculty</span></div>
+                                    <div><i class="bi bi-geo-alt me-1"></i><span th:text="${slot.classroom.roomCode + ' (' + slot.classroom.building + ')'}">Room</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

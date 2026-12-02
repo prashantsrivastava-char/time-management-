@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Courses')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Courses & Subjects')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <div class="edu-card p-3">
+                        <h2 class="h6 fw-bold mb-3">Create Course</h2>
+                        <form th:action="@{/admin/courses}" th:object="${courseForm}" method="post">
+                            <div class="mb-2">
+                                <label for="courseCode" class="form-label small fw-semibold">Course Code *</label>
+                                <input id="courseCode" type="text" th:field="*{code}" class="form-control" placeholder="e.g. CS301" required>
+                                <div class="text-danger small" th:errors="*{code}"></div>
+                            </div>
+                            <div class="mb-2">
+                                <label for="courseName" class="form-label small fw-semibold">Course Name *</label>
+                                <input id="courseName" type="text" th:field="*{name}" class="form-control" required>
+                                <div class="text-danger small" th:errors="*{name}"></div>
+                            </div>
+                            <div class="mb-2">
+                                <label for="courseDept" class="form-label small fw-semibold">Department *</label>
+                                <select id="courseDept" th:field="*{departmentId}" class="form-select" required>
+                                    <option value="">Select department</option>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.code + ' - ' + d.name}"></option>
+                                </select>
+                                <div class="text-danger small" th:errors="*{departmentId}"></div>
+                            </div>
+                            <div class="mb-2">
+                                <label for="courseCredits" class="form-label small fw-semibold">Credits *</label>
+                                <input id="courseCredits" type="number" min="1" max="12" th:field="*{credits}" class="form-control" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="courseDesc" class="form-label small fw-semibold">Description</label>
+                                <textarea id="courseDesc" th:field="*{description}" class="form-control" rows="2"></textarea>
+                            </div>
+                            <div class="form-check mb-3">
+                                <input id="courseActive" type="checkbox" th:field="*{active}" class="form-check-input">
+                                <label for="courseActive" class="form-check-label small">Active</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">Save Course</button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="edu-card p-3 mb-3">
+                        <form th:action="@{/admin/courses}" method="get" class="row g-2 align-items-end">
+                            <div class="col-md-5">
+                                <label for="filterCourseKw" class="form-label small fw-semibold mb-1">Search Code or Name</label>
+                                <input id="filterCourseKw" type="text" name="keyword" th:value="${keyword}" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-5">
+                                <label for="filterCourseDept" class="form-label small fw-semibold mb-1">Department</label>
+                                <select id="filterCourseDept" name="departmentId" class="form-select form-select-sm">
+                                    <option value="">All Departments</option>
+                                    <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"
+                                            th:selected="${selectedDepartmentId == d.id}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-grid">
+                                <button type="submit" class="btn btn-outline-primary btn-sm">Filter</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header">
+                            <h2 class="h6 fw-bold mb-0">Course Catalog</h2>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Course Name</th>
+                                    <th>Department</th>
+                                    <th>Credits</th>
+                                    <th>Status</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(courses)}">
+                                    <td colspan="5" class="text-center text-secondary py-4">No courses found.</td>
+                                </tr>
+                                <tr th:each="c : ${courses}">
+                                    <td class="fw-bold" th:text="${c.code}">CS201</td>
+                                    <td>
+                                        <div class="fw-semibold" th:text="${c.name}">Name</div>
+                                        <div class="small text-secondary" th:text="${c.description}">Desc</div>
+                                    </td>
+                                    <td class="small" th:text="${c.department.name}">Dept</td>
+                                    <td class="tabular-nums" th:text="${c.credits}">4</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${c.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                                              th:text="${c.active} ? 'Active' : 'Inactive'">Active</span>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

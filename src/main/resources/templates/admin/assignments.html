@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Course Assignments & Enrollments')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar(${activeNav})}"></aside>
+    <div class="app-main">
+        <header th:replace="~{fragments/layout :: topbar('Faculty Assignments & Student Enrollments')}"></header>
+        <main class="app-content">
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <div class="row g-4">
+                <!-- Faculty-Course Assignments -->
+                <div class="col-lg-6">
+                    <div class="edu-card p-3 mb-3">
+                        <h2 class="h6 fw-bold mb-3">Assign Faculty to Course</h2>
+                        <form th:action="@{/admin/assignments/faculty}" method="post" class="row g-2">
+                            <div class="col-md-5">
+                                <label for="facultySelect" class="form-label small fw-semibold">Faculty *</label>
+                                <select id="facultySelect" name="facultyId" class="form-select form-select-sm" required>
+                                    <option value="">Select faculty</option>
+                                    <option th:each="f : ${facultyList}" th:value="${f.id}"
+                                            th:text="${f.fullName + ' (' + f.institutionalId + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="facCourseSelect" class="form-label small fw-semibold">Course *</label>
+                                <select id="facCourseSelect" name="courseId" class="form-select form-select-sm" required>
+                                    <option value="">Select course</option>
+                                    <option th:each="c : ${courses}" th:value="${c.id}"
+                                            th:text="${c.code + ' - ' + c.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Assign</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Faculty Assignments</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Faculty</th><th>Course</th><th>Status</th><th class="text-end">Action</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(facultyAssignments)}">
+                                    <td colspan="4" class="text-center text-secondary py-3">No faculty assignments yet.</td>
+                                </tr>
+                                <tr th:each="fa : ${facultyAssignments}">
+                                    <td>
+                                        <div class="fw-semibold" th:text="${fa.faculty.fullName}">Name</div>
+                                        <div class="small text-secondary" th:text="${fa.faculty.institutionalId}">ID</div>
+                                    </td>
+                                    <td class="small" th:text="${fa.course.code + ' - ' + fa.course.name}">Course</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${fa.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                                              th:text="${fa.active} ? 'Active' : 'Inactive'">Active</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form th:action="@{/admin/assignments/faculty/{id}/toggle(id=${fa.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                    th:text="${fa.active} ? 'Disable' : 'Enable'">Toggle</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Student Enrollments -->
+                <div class="col-lg-6">
+                    <div class="edu-card p-3 mb-3">
+                        <h2 class="h6 fw-bold mb-3">Enroll Student in Course</h2>
+                        <form th:action="@{/admin/assignments/enrollments}" method="post" class="row g-2">
+                            <div class="col-md-5">
+                                <label for="studentSelect" class="form-label small fw-semibold">Student *</label>
+                                <select id="studentSelect" name="studentId" class="form-select form-select-sm" required>
+                                    <option value="">Select student</option>
+                                    <option th:each="s : ${studentList}" th:value="${s.id}"
+                                            th:text="${s.fullName + ' (' + s.institutionalId + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label for="stuCourseSelect" class="form-label small fw-semibold">Course *</label>
+                                <select id="stuCourseSelect" name="courseId" class="form-select form-select-sm" required>
+                                    <option value="">Select course</option>
+                                    <option th:each="c : ${courses}" th:value="${c.id}"
+                                            th:text="${c.code + ' - ' + c.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-sm w-100">Enroll</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="edu-card">
+                        <div class="edu-card-header"><h2 class="h6 fw-bold mb-0">Student Enrollments</h2></div>
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
+                                <tr><th>Student</th><th>Course</th><th>Status</th><th class="text-end">Action</th></tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(studentEnrollments)}">
+                                    <td colspan="4" class="text-center text-secondary py-3">No enrollments yet.</td>
+                                </tr>
+                                <tr th:each="se : ${studentEnrollments}">
+                                    <td>
+                                        <div class="fw-semibold" th:text="${se.student.fullName}">Name</div>
+                                        <div class="small text-secondary" th:text="${se.student.institutionalId}">ID</div>
+                                    </td>
+                                    <td class="small" th:text="${se.course.code + ' - ' + se.course.name}">Course</td>
+                                    <td>
+                                        <span class="badge" th:classappend="${se.active} ? 'text-bg-success' : 'text-bg-secondary'"
+                                              th:text="${se.active} ? 'Active' : 'Inactive'">Active</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form th:action="@{/admin/assignments/enrollments/{id}/toggle(id=${se.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                    th:text="${se.active} ? 'Drop' : 'Activate'">Toggle</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

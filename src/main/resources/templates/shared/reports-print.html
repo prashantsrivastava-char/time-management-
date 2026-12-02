@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Printable Report')}"></head>
+<body class="bg-white p-4">
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center border-bottom pb-3 mb-4">
+        <div>
+            <h1 class="h4 fw-bold mb-1">Time Management for Educational Institutions — Academic Report</h1>
+            <div class="small text-secondary">
+                Attendance Threshold: <span th:text="${minimumThreshold + '%'}">75%</span> &middot;
+                Policy: <span th:text="${lateCountedAsPresent} ? 'LATE counted as attended' : 'Only PRESENT counted'">Policy</span>
+            </div>
+        </div>
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-sm no-print">
+            <i class="bi bi-printer me-1"></i> Print Report
+        </button>
+    </div>
+
+    <h2 class="h6 fw-bold mt-3">1. Course-wise Attendance Summary</h2>
+    <table class="table table-bordered table-sm mb-4">
+        <thead>
+        <tr><th>Course</th><th>Present</th><th>Late</th><th>Absent</th><th>Total Marks</th><th>Rate</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="c : ${courseSummaries}">
+            <td th:text="${c.courseCode + ' - ' + c.courseName}">Course</td>
+            <td th:text="${c.presentCount}">0</td>
+            <td th:text="${c.lateCount}">0</td>
+            <td th:text="${c.absentCount}">0</td>
+            <td th:text="${c.totalRecordedSessions}">0</td>
+            <td th:text="${c.totalRecordedSessions == 0 ? 'N/A' : (c.attendancePercentage + '%')}">0%</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2 class="h6 fw-bold mt-3">2. Low-Attendance Students</h2>
+    <table class="table table-bordered table-sm mb-4">
+        <thead>
+        <tr><th>ID</th><th>Student Name</th><th>Course</th><th>Attended / Total</th><th>Percentage</th></tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(lowAttendanceStudents)}">
+            <td colspan="5" class="text-center">None below threshold.</td>
+        </tr>
+        <tr th:each="l : ${lowAttendanceStudents}">
+            <td th:text="${l.institutionalId}">ID</td>
+            <td th:text="${l.studentName}">Name</td>
+            <td th:text="${l.courseCode + ' - ' + l.courseName}">Course</td>
+            <td th:text="${l.attendedSessions + ' / ' + l.totalSessions}">0 / 0</td>
+            <td th:text="${l.attendancePercentage + '%'}">0%</td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h2 class="h6 fw-bold mt-3">3. Faculty Scheduled Teaching Workload</h2>
+    <table class="table table-bordered table-sm">
+        <thead>
+        <tr><th>Faculty</th><th>Department</th><th>Scheduled Classes</th><th>Weekly Teaching Hours</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="w : ${facultyWorkloads}">
+            <td th:text="${w.facultyName}">Name</td>
+            <td th:text="${w.departmentName}">Dept</td>
+            <td th:text="${w.activeClassCount}">0</td>
+            <td th:text="${w.weeklyHoursFormatted}">0h 00m</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
